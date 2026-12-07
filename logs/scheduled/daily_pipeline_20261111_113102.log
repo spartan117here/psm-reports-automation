@@ -1,0 +1,87 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-11 11:31:02 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261111_113102.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-11-10 (Derived previous reporting day: 2026-11-10 (Reference: 2026-11-11))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 10/11/2026
+================================================================================
+Target Report Date:  10/11/2026 (2026-11-10)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:31:04)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      161 records (freshly downloaded)
+  Innervex SV:      26 records (freshly downloaded)
+  Innervex Closing: 211 records (freshly downloaded)
+
+[Stage 3: Source Discovery & Digi Readiness] Discovering worksheets for 10/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Digi Readiness Check] Verifying upstream upload in 'NOV' tab...
+  [PASS] Digi upload confirmed ready: 798 records for 10/11/2026 (latest: 2026-11-10)
+  [OK] DigiGold Raw Counts:   E COMM=2,046, Total=7,371
+  [OK] DigiSilver Raw Counts: E COMM=448, Total=1,435
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for November 2026...
+  Historical SS Rows (SS - Nov): 2,285
+  Historical SV Rows (SV - Nov): 422
+  Closing Snapshot (November - 2026): 3,284 rows (ID: snap_closing_20261110_20261111T113147_31306ecf)
+  [PASS] All pre-delivery business validations passed successfully.
+  [OK] Generated Enrollment Report: enrollment_report_20261110.png (126,380 bytes)
+  [OK] Generated Closing Report:    closing_rejoining_report_20261110.png (84,318 bytes)
+
+[Stage 9: Telegram Delivery] Delivering to 2 authorized recipients...
+  Recipient 16****9109: Photo 1 = SENT (tg_60), Photo 2 = SENT (tg_61)
+  Recipient 91****2037: Photo 1 = SENT (tg_62), Photo 2 = SENT (tg_63)
+
+================================================================================
+TELEGRAM DELIVERY VERIFICATION REPORT
+================================================================================
+Recipient:      Barath (1688169109)
+  Photo 1 (Enrollment): SENT | Message ID: tg_60
+  Photo 2 (Closing):    SENT | Message ID: tg_61
+  Overall Status:       SENT
+--------------------------------------------------------------------------------
+Recipient:      Marketing (9132692037)
+  Photo 1 (Enrollment): SENT | Message ID: tg_62
+  Photo 2 (Closing):    SENT | Message ID: tg_63
+  Overall Status:       SENT
+--------------------------------------------------------------------------------
+
+================================================================================
+PERFORMANCE BENCHMARK EXECUTION SUMMARY
+================================================================================
+  1_schedule_timing_gate             :   0.00s (  0.0%)
+  2_innervex_download                :  35.20s ( 69.2%)
+  3_digi_readiness_and_fetch         :   6.55s ( 12.9%)
+  4_sheets_historical_fetch          :   1.68s (  3.3%)
+  5_data_processing_and_dedup        :   0.12s (  0.2%)
+  6_rejoining_and_metrics            :   0.10s (  0.2%)
+  7_validation_suite                 :   0.00s (  0.0%)
+  8_image_generation                 :   0.12s (  0.2%)
+  9_telegram_delivery                :   7.07s ( 13.9%)
+--------------------------------------------------------------------------------
+  TOTAL EXECUTION TIME               :  50.87s (0.85 minutes)
+  TARGET EXECUTION TIME              : 120 - 180s (2.0 - 3.0 minutes)
+  PERFORMANCE MARGIN                 : 28.3% of allowable limit (129.1s buffer)
+================================================================================
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-11 11:31:55 +05:30
+Exit Code:       0
+Status:          SUCCESS
+================================================================================

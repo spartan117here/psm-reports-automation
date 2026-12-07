@@ -36,6 +36,10 @@ class CriticalValidationError(DataValidationError):
     """Raised when a validation check fails with CRITICAL severity, requiring pipeline halt."""
 
 
+class AmbiguousTransactionIdentityError(CriticalValidationError):
+    """Raised when the same transaction identifier conflicts across incompatible locations or amounts."""
+
+
 class TransformationError(ReportingAutomationError):
     """Raised during data cleaning, column filtering, or normalization."""
 

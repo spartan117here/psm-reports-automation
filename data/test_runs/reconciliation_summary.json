@@ -1,0 +1,917 @@
+{
+  "2026-11-16": {
+    "closing": {
+      "total_closed": 4654,
+      "closed_weight": 34294.94,
+      "rejoin_ss": 771,
+      "rejoin_sv": 47,
+      "total_rejoin": 818,
+      "rejoin_pct": 17.58,
+      "branch_table1": [
+        {
+          "sh": "TVL",
+          "closed": 586,
+          "rejoin_ss": 105,
+          "rejoin_sv": 3,
+          "tot_rejoin": 108,
+          "pct": 18.43
+        },
+        {
+          "sh": "CPT",
+          "closed": 1110,
+          "rejoin_ss": 159,
+          "rejoin_sv": 11,
+          "tot_rejoin": 170,
+          "pct": 15.32
+        },
+        {
+          "sh": "TVM",
+          "closed": 423,
+          "rejoin_ss": 109,
+          "rejoin_sv": 4,
+          "tot_rejoin": 113,
+          "pct": 26.71
+        },
+        {
+          "sh": "TPJ",
+          "closed": 748,
+          "rejoin_ss": 163,
+          "rejoin_sv": 11,
+          "tot_rejoin": 174,
+          "pct": 23.26
+        },
+        {
+          "sh": "CBE",
+          "closed": 619,
+          "rejoin_ss": 99,
+          "rejoin_sv": 9,
+          "tot_rejoin": 108,
+          "pct": 17.45
+        },
+        {
+          "sh": "SLM",
+          "closed": 312,
+          "rejoin_ss": 34,
+          "rejoin_sv": 7,
+          "tot_rejoin": 41,
+          "pct": 13.14
+        },
+        {
+          "sh": "PNM",
+          "closed": 322,
+          "rejoin_ss": 28,
+          "rejoin_sv": 1,
+          "tot_rejoin": 29,
+          "pct": 9.01
+        },
+        {
+          "sh": "PADI",
+          "closed": 533,
+          "rejoin_ss": 74,
+          "rejoin_sv": 1,
+          "tot_rejoin": 75,
+          "pct": 14.07
+        },
+        {
+          "sh": "KPM",
+          "closed": 0,
+          "rejoin_ss": 0,
+          "rejoin_sv": 0,
+          "tot_rejoin": 0,
+          "pct": 0.0
+        },
+        {
+          "sh": "NGL",
+          "closed": 1,
+          "rejoin_ss": 0,
+          "rejoin_sv": 0,
+          "tot_rejoin": 0,
+          "pct": 0.0
+        }
+      ],
+      "branch_weight": [
+        {
+          "sh": "TVL",
+          "weight": 3908.69
+        },
+        {
+          "sh": "CPT",
+          "weight": 12195.56
+        },
+        {
+          "sh": "TVM",
+          "weight": 3101.89
+        },
+        {
+          "sh": "TPJ",
+          "weight": 4047.63
+        },
+        {
+          "sh": "CBE",
+          "weight": 3557.27
+        },
+        {
+          "sh": "SLM",
+          "weight": 1517.91
+        },
+        {
+          "sh": "PNM",
+          "weight": 2379.2
+        },
+        {
+          "sh": "PADI",
+          "weight": 3584.39
+        },
+        {
+          "sh": "KPM",
+          "weight": 0.0
+        },
+        {
+          "sh": "NGL",
+          "weight": 2.4
+        }
+      ]
+    },
+    "enrollment": {
+      "total_ss_rev": 25676500.0,
+      "total_sv_rev": 250069703.0,
+      "total_comb_rev": 275746203.0,
+      "target_rev": 340000000,
+      "ach_pct": 81.1,
+      "total_ss_cnt": 3792,
+      "total_sv_cnt": 776,
+      "total_dg_cnt": 12239,
+      "total_ds_cnt": 2414,
+      "total_cnt": 19221,
+      "daily_avg": 1201,
+      "table1": [
+        {
+          "branch": "TVL",
+          "ss": 2256000.0,
+          "sv": 28255506.0,
+          "total": 30511506.0
+        },
+        {
+          "branch": "CPT",
+          "ss": 6952000.0,
+          "sv": 62380677.0,
+          "total": 69332677.0
+        },
+        {
+          "branch": "TVM",
+          "ss": 1221000.0,
+          "sv": 10348228.0,
+          "total": 11569228.0
+        },
+        {
+          "branch": "TPJ",
+          "ss": 2022500.0,
+          "sv": 27291657.0,
+          "total": 29314157.0
+        },
+        {
+          "branch": "CBE",
+          "ss": 1923000.0,
+          "sv": 20584838.0,
+          "total": 22507838.0
+        },
+        {
+          "branch": "SLM",
+          "ss": 725000.0,
+          "sv": 15775916.0,
+          "total": 16500916.0
+        },
+        {
+          "branch": "PNM",
+          "ss": 1560500.0,
+          "sv": 9047860.0,
+          "total": 10608360.0
+        },
+        {
+          "branch": "PADI",
+          "ss": 3947000.0,
+          "sv": 38291137.0,
+          "total": 42238137.0
+        },
+        {
+          "branch": "KANCHI",
+          "ss": 1553000.0,
+          "sv": 7939570.0,
+          "total": 9492570.0
+        },
+        {
+          "branch": "NGL",
+          "ss": 1425000.0,
+          "sv": 25201519.0,
+          "total": 26626519.0
+        },
+        {
+          "branch": "ONLINE",
+          "ss": 2091500.0,
+          "sv": 4952795.0,
+          "total": 7044295.0
+        }
+      ],
+      "table2": [
+        {
+          "branch": "TVL",
+          "ss": 370,
+          "sv": 73,
+          "dg": 518,
+          "ds": 182,
+          "total": 1143
+        },
+        {
+          "branch": "CPT",
+          "ss": 704,
+          "sv": 190,
+          "dg": 1120,
+          "ds": 180,
+          "total": 2194
+        },
+        {
+          "branch": "TVM",
+          "ss": 213,
+          "sv": 18,
+          "dg": 956,
+          "ds": 26,
+          "total": 1213
+        },
+        {
+          "branch": "TPJ",
+          "ss": 463,
+          "sv": 74,
+          "dg": 1193,
+          "ds": 298,
+          "total": 2028
+        },
+        {
+          "branch": "CBE",
+          "ss": 318,
+          "sv": 78,
+          "dg": 919,
+          "ds": 301,
+          "total": 1616
+        },
+        {
+          "branch": "SLM",
+          "ss": 162,
+          "sv": 54,
+          "dg": 806,
+          "ds": 228,
+          "total": 1250
+        },
+        {
+          "branch": "PNM",
+          "ss": 203,
+          "sv": 39,
+          "dg": 224,
+          "ds": 26,
+          "total": 492
+        },
+        {
+          "branch": "PADI",
+          "ss": 511,
+          "sv": 129,
+          "dg": 650,
+          "ds": 120,
+          "total": 1410
+        },
+        {
+          "branch": "KANCHI",
+          "ss": 268,
+          "sv": 34,
+          "dg": 1255,
+          "ds": 179,
+          "total": 1736
+        },
+        {
+          "branch": "NGL",
+          "ss": 275,
+          "sv": 32,
+          "dg": 895,
+          "ds": 56,
+          "total": 1258
+        },
+        {
+          "branch": "ONLINE",
+          "ss": 305,
+          "sv": 55,
+          "dg": 3703,
+          "ds": 818,
+          "total": 4881
+        }
+      ]
+    }
+  },
+  "2026-11-17": {
+    "closing": {
+      "total_closed": 4825,
+      "closed_weight": 35188.4,
+      "rejoin_ss": 806,
+      "rejoin_sv": 51,
+      "total_rejoin": 857,
+      "rejoin_pct": 17.76,
+      "branch_table1": [
+        {
+          "sh": "TVL",
+          "closed": 603,
+          "rejoin_ss": 112,
+          "rejoin_sv": 3,
+          "tot_rejoin": 115,
+          "pct": 19.07
+        },
+        {
+          "sh": "CPT",
+          "closed": 1131,
+          "rejoin_ss": 165,
+          "rejoin_sv": 14,
+          "tot_rejoin": 179,
+          "pct": 15.83
+        },
+        {
+          "sh": "TVM",
+          "closed": 441,
+          "rejoin_ss": 113,
+          "rejoin_sv": 4,
+          "tot_rejoin": 117,
+          "pct": 26.53
+        },
+        {
+          "sh": "TPJ",
+          "closed": 770,
+          "rejoin_ss": 168,
+          "rejoin_sv": 11,
+          "tot_rejoin": 179,
+          "pct": 23.25
+        },
+        {
+          "sh": "CBE",
+          "closed": 658,
+          "rejoin_ss": 107,
+          "rejoin_sv": 9,
+          "tot_rejoin": 116,
+          "pct": 17.63
+        },
+        {
+          "sh": "SLM",
+          "closed": 317,
+          "rejoin_ss": 34,
+          "rejoin_sv": 7,
+          "tot_rejoin": 41,
+          "pct": 12.93
+        },
+        {
+          "sh": "PNM",
+          "closed": 334,
+          "rejoin_ss": 30,
+          "rejoin_sv": 2,
+          "tot_rejoin": 32,
+          "pct": 9.58
+        },
+        {
+          "sh": "PADI",
+          "closed": 570,
+          "rejoin_ss": 77,
+          "rejoin_sv": 1,
+          "tot_rejoin": 78,
+          "pct": 13.68
+        },
+        {
+          "sh": "KPM",
+          "closed": 0,
+          "rejoin_ss": 0,
+          "rejoin_sv": 0,
+          "tot_rejoin": 0,
+          "pct": 0.0
+        },
+        {
+          "sh": "NGL",
+          "closed": 1,
+          "rejoin_ss": 0,
+          "rejoin_sv": 0,
+          "tot_rejoin": 0,
+          "pct": 0.0
+        }
+      ],
+      "branch_weight": [
+        {
+          "sh": "TVL",
+          "weight": 3937.45
+        },
+        {
+          "sh": "CPT",
+          "weight": 12402.64
+        },
+        {
+          "sh": "TVM",
+          "weight": 3157.32
+        },
+        {
+          "sh": "TPJ",
+          "weight": 4114.99
+        },
+        {
+          "sh": "CBE",
+          "weight": 3704.29
+        },
+        {
+          "sh": "SLM",
+          "weight": 1524.63
+        },
+        {
+          "sh": "PNM",
+          "weight": 2440.91
+        },
+        {
+          "sh": "PADI",
+          "weight": 3903.76
+        },
+        {
+          "sh": "KPM",
+          "weight": 0.0
+        },
+        {
+          "sh": "NGL",
+          "weight": 2.4
+        }
+      ]
+    },
+    "enrollment": {
+      "total_ss_rev": 27031000.0,
+      "total_sv_rev": 261014234.0,
+      "total_comb_rev": 288045234.0,
+      "target_rev": 340000000,
+      "ach_pct": 84.7,
+      "total_ss_cnt": 4010,
+      "total_sv_cnt": 829,
+      "total_dg_cnt": 13062,
+      "total_ds_cnt": 2553,
+      "total_cnt": 20454,
+      "daily_avg": 1203,
+      "table1": [
+        {
+          "branch": "TVL",
+          "ss": 2379500.0,
+          "sv": 28846817.0,
+          "total": 31226317.0
+        },
+        {
+          "branch": "CPT",
+          "ss": 7327500.0,
+          "sv": 65177796.0,
+          "total": 72505296.0
+        },
+        {
+          "branch": "TVM",
+          "ss": 1292500.0,
+          "sv": 10573228.0,
+          "total": 11865728.0
+        },
+        {
+          "branch": "TPJ",
+          "ss": 2104000.0,
+          "sv": 28624937.0,
+          "total": 30728937.0
+        },
+        {
+          "branch": "CBE",
+          "ss": 2031000.0,
+          "sv": 21283398.0,
+          "total": 23314398.0
+        },
+        {
+          "branch": "SLM",
+          "ss": 735000.0,
+          "sv": 15975916.0,
+          "total": 16710916.0
+        },
+        {
+          "branch": "PNM",
+          "ss": 1605500.0,
+          "sv": 9222860.0,
+          "total": 10828360.0
+        },
+        {
+          "branch": "PADI",
+          "ss": 4226500.0,
+          "sv": 40706382.0,
+          "total": 44932882.0
+        },
+        {
+          "branch": "KANCHI",
+          "ss": 1595000.0,
+          "sv": 9671125.0,
+          "total": 11266125.0
+        },
+        {
+          "branch": "NGL",
+          "ss": 1456500.0,
+          "sv": 25741520.0,
+          "total": 27198020.0
+        },
+        {
+          "branch": "ONLINE",
+          "ss": 2278000.0,
+          "sv": 5190255.0,
+          "total": 7468255.0
+        }
+      ],
+      "table2": [
+        {
+          "branch": "TVL",
+          "ss": 401,
+          "sv": 78,
+          "dg": 547,
+          "ds": 189,
+          "total": 1215
+        },
+        {
+          "branch": "CPT",
+          "ss": 743,
+          "sv": 202,
+          "dg": 1169,
+          "ds": 186,
+          "total": 2300
+        },
+        {
+          "branch": "TVM",
+          "ss": 222,
+          "sv": 20,
+          "dg": 1049,
+          "ds": 26,
+          "total": 1317
+        },
+        {
+          "branch": "TPJ",
+          "ss": 483,
+          "sv": 81,
+          "dg": 1240,
+          "ds": 307,
+          "total": 2111
+        },
+        {
+          "branch": "CBE",
+          "ss": 343,
+          "sv": 81,
+          "dg": 973,
+          "ds": 321,
+          "total": 1718
+        },
+        {
+          "branch": "SLM",
+          "ss": 166,
+          "sv": 55,
+          "dg": 849,
+          "ds": 242,
+          "total": 1312
+        },
+        {
+          "branch": "PNM",
+          "ss": 211,
+          "sv": 41,
+          "dg": 245,
+          "ds": 28,
+          "total": 525
+        },
+        {
+          "branch": "PADI",
+          "ss": 543,
+          "sv": 139,
+          "dg": 683,
+          "ds": 121,
+          "total": 1486
+        },
+        {
+          "branch": "KANCHI",
+          "ss": 279,
+          "sv": 39,
+          "dg": 1311,
+          "ds": 189,
+          "total": 1818
+        },
+        {
+          "branch": "NGL",
+          "ss": 286,
+          "sv": 34,
+          "dg": 951,
+          "ds": 57,
+          "total": 1328
+        },
+        {
+          "branch": "ONLINE",
+          "ss": 333,
+          "sv": 59,
+          "dg": 4045,
+          "ds": 887,
+          "total": 5324
+        }
+      ]
+    }
+  },
+  "2026-11-18": {
+    "closing": {
+      "total_closed": 5078,
+      "closed_weight": 36778.96,
+      "rejoin_ss": 835,
+      "rejoin_sv": 53,
+      "total_rejoin": 888,
+      "rejoin_pct": 17.49,
+      "branch_table1": [
+        {
+          "sh": "TVL",
+          "closed": 634,
+          "rejoin_ss": 116,
+          "rejoin_sv": 3,
+          "tot_rejoin": 119,
+          "pct": 18.77
+        },
+        {
+          "sh": "CPT",
+          "closed": 1171,
+          "rejoin_ss": 170,
+          "rejoin_sv": 14,
+          "tot_rejoin": 184,
+          "pct": 15.71
+        },
+        {
+          "sh": "TVM",
+          "closed": 469,
+          "rejoin_ss": 121,
+          "rejoin_sv": 4,
+          "tot_rejoin": 125,
+          "pct": 26.65
+        },
+        {
+          "sh": "TPJ",
+          "closed": 805,
+          "rejoin_ss": 170,
+          "rejoin_sv": 11,
+          "tot_rejoin": 181,
+          "pct": 22.48
+        },
+        {
+          "sh": "CBE",
+          "closed": 684,
+          "rejoin_ss": 114,
+          "rejoin_sv": 9,
+          "tot_rejoin": 123,
+          "pct": 17.98
+        },
+        {
+          "sh": "SLM",
+          "closed": 330,
+          "rejoin_ss": 34,
+          "rejoin_sv": 7,
+          "tot_rejoin": 41,
+          "pct": 12.42
+        },
+        {
+          "sh": "PNM",
+          "closed": 345,
+          "rejoin_ss": 31,
+          "rejoin_sv": 2,
+          "tot_rejoin": 33,
+          "pct": 9.57
+        },
+        {
+          "sh": "PADI",
+          "closed": 637,
+          "rejoin_ss": 78,
+          "rejoin_sv": 3,
+          "tot_rejoin": 81,
+          "pct": 12.72
+        },
+        {
+          "sh": "KPM",
+          "closed": 2,
+          "rejoin_ss": 1,
+          "rejoin_sv": 0,
+          "tot_rejoin": 1,
+          "pct": 50.0
+        },
+        {
+          "sh": "NGL",
+          "closed": 1,
+          "rejoin_ss": 0,
+          "rejoin_sv": 0,
+          "tot_rejoin": 0,
+          "pct": 0.0
+        }
+      ],
+      "branch_weight": [
+        {
+          "sh": "TVL",
+          "weight": 4038.59
+        },
+        {
+          "sh": "CPT",
+          "weight": 12860.1
+        },
+        {
+          "sh": "TVM",
+          "weight": 3442.41
+        },
+        {
+          "sh": "TPJ",
+          "weight": 4246.4
+        },
+        {
+          "sh": "CBE",
+          "weight": 3793.58
+        },
+        {
+          "sh": "SLM",
+          "weight": 1561.78
+        },
+        {
+          "sh": "PNM",
+          "weight": 2514.09
+        },
+        {
+          "sh": "PADI",
+          "weight": 4313.09
+        },
+        {
+          "sh": "KPM",
+          "weight": 6.53
+        },
+        {
+          "sh": "NGL",
+          "weight": 2.4
+        }
+      ]
+    },
+    "enrollment": {
+      "total_ss_rev": 28540000.0,
+      "total_sv_rev": 274128775.0,
+      "total_comb_rev": 302668775.0,
+      "target_rev": 340000000,
+      "ach_pct": 89.0,
+      "total_ss_cnt": 4229,
+      "total_sv_cnt": 885,
+      "total_dg_cnt": 13940,
+      "total_ds_cnt": 2713,
+      "total_cnt": 21767,
+      "daily_avg": 1209,
+      "table1": [
+        {
+          "branch": "TVL",
+          "ss": 2468500.0,
+          "sv": 30263756.0,
+          "total": 32732256.0
+        },
+        {
+          "branch": "CPT",
+          "ss": 7565500.0,
+          "sv": 66380956.0,
+          "total": 73946456.0
+        },
+        {
+          "branch": "TVM",
+          "ss": 1469500.0,
+          "sv": 10866388.0,
+          "total": 12335888.0
+        },
+        {
+          "branch": "TPJ",
+          "ss": 2176000.0,
+          "sv": 29102034.0,
+          "total": 31278034.0
+        },
+        {
+          "branch": "CBE",
+          "ss": 2117000.0,
+          "sv": 23328493.0,
+          "total": 25445493.0
+        },
+        {
+          "branch": "SLM",
+          "ss": 745500.0,
+          "sv": 17206040.0,
+          "total": 17951540.0
+        },
+        {
+          "branch": "PNM",
+          "ss": 1676000.0,
+          "sv": 9909180.0,
+          "total": 11585180.0
+        },
+        {
+          "branch": "PADI",
+          "ss": 4563000.0,
+          "sv": 42078779.0,
+          "total": 46641779.0
+        },
+        {
+          "branch": "KANCHI",
+          "ss": 1652000.0,
+          "sv": 11410997.0,
+          "total": 13062997.0
+        },
+        {
+          "branch": "NGL",
+          "ss": 1582000.0,
+          "sv": 28011897.0,
+          "total": 29593897.0
+        },
+        {
+          "branch": "ONLINE",
+          "ss": 2525000.0,
+          "sv": 5570255.0,
+          "total": 8095255.0
+        }
+      ],
+      "table2": [
+        {
+          "branch": "TVL",
+          "ss": 422,
+          "sv": 84,
+          "dg": 572,
+          "ds": 199,
+          "total": 1277
+        },
+        {
+          "branch": "CPT",
+          "ss": 767,
+          "sv": 209,
+          "dg": 1252,
+          "ds": 200,
+          "total": 2428
+        },
+        {
+          "branch": "TVM",
+          "ss": 238,
+          "sv": 21,
+          "dg": 1132,
+          "ds": 28,
+          "total": 1419
+        },
+        {
+          "branch": "TPJ",
+          "ss": 504,
+          "sv": 84,
+          "dg": 1310,
+          "ds": 320,
+          "total": 2218
+        },
+        {
+          "branch": "CBE",
+          "ss": 363,
+          "sv": 85,
+          "dg": 1012,
+          "ds": 327,
+          "total": 1787
+        },
+        {
+          "branch": "SLM",
+          "ss": 172,
+          "sv": 58,
+          "dg": 881,
+          "ds": 251,
+          "total": 1362
+        },
+        {
+          "branch": "PNM",
+          "ss": 218,
+          "sv": 43,
+          "dg": 263,
+          "ds": 31,
+          "total": 555
+        },
+        {
+          "branch": "PADI",
+          "ss": 577,
+          "sv": 151,
+          "dg": 724,
+          "ds": 126,
+          "total": 1578
+        },
+        {
+          "branch": "KANCHI",
+          "ss": 295,
+          "sv": 44,
+          "dg": 1355,
+          "ds": 202,
+          "total": 1896
+        },
+        {
+          "branch": "NGL",
+          "ss": 307,
+          "sv": 41,
+          "dg": 982,
+          "ds": 62,
+          "total": 1392
+        },
+        {
+          "branch": "ONLINE",
+          "ss": 366,
+          "sv": 65,
+          "dg": 4457,
+          "ds": 967,
+          "total": 5855
+        }
+      ]
+    }
+  }
+}

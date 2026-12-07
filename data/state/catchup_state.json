@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-07T12:20:24.280180+05:30",
+  "workflows": {
+    "subhiksham": {
+      "workflow": "subhiksham",
+      "last_successful_date": "2026-12-06",
+      "dates": {
+        "2026-12-01": {
+          "date": "2026-12-01",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 136,
+          "total_amount": 965000.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\01\\ss_01_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.259374+05:30"
+        },
+        "2026-12-02": {
+          "date": "2026-12-02",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 120,
+          "total_amount": 732500.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\02\\ss_02_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.259587+05:30"
+        },
+        "2026-12-03": {
+          "date": "2026-12-03",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 117,
+          "total_amount": 596500.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\03\\ss_03_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.259892+05:30"
+        },
+        "2026-12-04": {
+          "date": "2026-12-04",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 126,
+          "total_amount": 719000.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\04\\ss_04_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.260205+05:30"
+        },
+        "2026-12-05": {
+          "date": "2026-12-05",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 166,
+          "total_amount": 944000.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\05\\ss_05_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.260532+05:30"
+        },
+        "2026-12-06": {
+          "date": "2026-12-06",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 216,
+          "total_amount": 1335500.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "INNERVEX_API",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\06\\ss_06_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.260776+05:30"
+        }
+      }
+    },
+    "viruksham": {
+      "workflow": "viruksham",
+      "last_successful_date": "2026-12-06",
+      "dates": {
+        "2026-12-01": {
+          "date": "2026-12-01",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 27,
+          "total_amount": 7290694.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\01\\sv_01_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.267256+05:30"
+        },
+        "2026-12-02": {
+          "date": "2026-12-02",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 33,
+          "total_amount": 7228522.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\02\\sv_02_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.267365+05:30"
+        },
+        "2026-12-03": {
+          "date": "2026-12-03",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 21,
+          "total_amount": 9307734.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\03\\sv_03_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.267499+05:30"
+        },
+        "2026-12-04": {
+          "date": "2026-12-04",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 35,
+          "total_amount": 11904331.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\04\\sv_04_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.267618+05:30"
+        },
+        "2026-12-05": {
+          "date": "2026-12-05",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 40,
+          "total_amount": 7793360.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\05\\sv_05_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.267749+05:30"
+        },
+        "2026-12-06": {
+          "date": "2026-12-06",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 31,
+          "total_amount": 11429481.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "INNERVEX_API",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\06\\sv_06_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.267887+05:30"
+        }
+      }
+    },
+    "closing": {
+      "workflow": "closing",
+      "last_successful_date": "2026-12-06",
+      "dates": {
+        "2026-12-01": {
+          "date": "2026-12-01",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 127,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\01\\close_01_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.086956+05:30"
+        },
+        "2026-12-02": {
+          "date": "2026-12-02",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 171,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\02\\close_02_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.087136+05:30"
+        },
+        "2026-12-03": {
+          "date": "2026-12-03",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 140,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\03\\close_03_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.087314+05:30"
+        },
+        "2026-12-04": {
+          "date": "2026-12-04",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 192,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\04\\close_04_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.087529+05:30"
+        },
+        "2026-12-05": {
+          "date": "2026-12-05",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 299,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "LOCAL_CACHE",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\05\\close_05_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.087782+05:30"
+        },
+        "2026-12-06": {
+          "date": "2026-12-06",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 370,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": true,
+          "source": "INNERVEX_API",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\06\\close_06_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.088084+05:30"
+        }
+      }
+    },
+    "rejoining": {
+      "workflow": "rejoining",
+      "last_successful_date": "2026-12-06",
+      "dates": {
+        "2026-12-01": {
+          "date": "2026-12-01",
+          "status": "COMPLETED",
+          "data_status": "COVERED_IN_SHEET",
+          "record_count": 0,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "REJOINING_MATCHER",
+          "cache_path": null,
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.094539+05:30"
+        },
+        "2026-12-02": {
+          "date": "2026-12-02",
+          "status": "COMPLETED",
+          "data_status": "COVERED_IN_SHEET",
+          "record_count": 0,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "REJOINING_MATCHER",
+          "cache_path": null,
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.094605+05:30"
+        },
+        "2026-12-03": {
+          "date": "2026-12-03",
+          "status": "COMPLETED",
+          "data_status": "COVERED_IN_SHEET",
+          "record_count": 0,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "REJOINING_MATCHER",
+          "cache_path": null,
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.094665+05:30"
+        },
+        "2026-12-04": {
+          "date": "2026-12-04",
+          "status": "COMPLETED",
+          "data_status": "COVERED_IN_SHEET",
+          "record_count": 0,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "REJOINING_MATCHER",
+          "cache_path": null,
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.094730+05:30"
+        },
+        "2026-12-05": {
+          "date": "2026-12-05",
+          "status": "COMPLETED",
+          "data_status": "COVERED_IN_SHEET",
+          "record_count": 0,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "REJOINING_MATCHER",
+          "cache_path": null,
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.094805+05:30"
+        },
+        "2026-12-06": {
+          "date": "2026-12-06",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 164,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "REJOINING_MATCHER",
+          "cache_path": null,
+          "error": null,
+          "updated_at": "2026-12-07T12:20:12.094892+05:30"
+        }
+      }
+    },
+    "digigold": {
+      "workflow": "digigold",
+      "last_successful_date": "2026-12-06",
+      "dates": {
+        "2026-12-01": {
+          "date": "2026-12-01",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 608,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\01\\dg_01_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.272866+05:30"
+        },
+        "2026-12-02": {
+          "date": "2026-12-02",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 658,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\02\\dg_02_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.272950+05:30"
+        },
+        "2026-12-03": {
+          "date": "2026-12-03",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 566,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\03\\dg_03_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.273039+05:30"
+        },
+        "2026-12-04": {
+          "date": "2026-12-04",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 723,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\04\\dg_04_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.273226+05:30"
+        },
+        "2026-12-05": {
+          "date": "2026-12-05",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 762,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\05\\dg_05_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.273473+05:30"
+        },
+        "2026-12-06": {
+          "date": "2026-12-06",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 1029,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\06\\dg_06_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.273657+05:30"
+        }
+      }
+    },
+    "digisilver": {
+      "workflow": "digisilver",
+      "last_successful_date": "2026-12-06",
+      "dates": {
+        "2026-12-01": {
+          "date": "2026-12-01",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 138,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\01\\ds_01_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.279539+05:30"
+        },
+        "2026-12-02": {
+          "date": "2026-12-02",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 151,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\02\\ds_02_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.279646+05:30"
+        },
+        "2026-12-03": {
+          "date": "2026-12-03",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 115,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\03\\ds_03_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.279766+05:30"
+        },
+        "2026-12-04": {
+          "date": "2026-12-04",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 152,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\04\\ds_04_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.279861+05:30"
+        },
+        "2026-12-05": {
+          "date": "2026-12-05",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 222,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\05\\ds_05_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.279965+05:30"
+        },
+        "2026-12-06": {
+          "date": "2026-12-06",
+          "status": "COMPLETED",
+          "data_status": "FETCHED_WITH_RECORDS",
+          "record_count": 255,
+          "total_amount": 0.0,
+          "total_weight": 0.0,
+          "sheet_synced": false,
+          "source": "DIGI_SHEET",
+          "cache_path": "C:\\Users\\spart\\OneDrive\\Documents\\psm-reports-automation-main\\data\\raw\\2026\\12\\06\\ds_06_data.json",
+          "error": null,
+          "updated_at": "2026-12-07T12:20:24.280078+05:30"
+        }
+      }
+    }
+  }
+}

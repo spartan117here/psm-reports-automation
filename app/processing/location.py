@@ -41,6 +41,137 @@ SHOWROOM_TO_BRANCH: Dict[str, str] = {
 }
 
 
+class CanonicalLocationIdentity(NamedTuple):
+    """Normalized showroom identity preserving canonical branch and channel distinction."""
+
+    canonical_branch: str
+    raw_normalized: str
+    channel: str  # PHYSICAL, ECOMM, ONLINE, UNKNOWN
+    is_known_branch: bool
+
+
+# Canonical base alias -> 10 physical branch codes + ONLINE
+SHOWROOM_CODE_CANONICAL_ALIASES: Dict[str, str] = {
+    "TIRUNELVELI": "TVL",
+    "NELLAI": "TVL",
+    "TVL": "TVL",
+    "CHROMEPET": "CPT",
+    "CPT": "CPT",
+    "TRIVANDRUM": "TVM",
+    "TVM": "TVM",
+    "TVC": "TVM",
+    "TRICHY": "TPJ",
+    "TPJ": "TPJ",
+    "TRI": "TPJ",
+    "COIMBATORE": "CBE",
+    "CBE": "CBE",
+    "SALEM": "SLM",
+    "SLM": "SLM",
+    "POONAMALLEE": "PNM",
+    "PNM": "PNM",
+    "PADI": "PADI",
+    "PAD": "PADI",
+    "KANCHEEPURAM": "KANCHI",
+    "KANCHI": "KANCHI",
+    "KPM": "KANCHI",
+    "NAGERCOIL": "NGL",
+    "NAGARKOVIL": "NGL",
+    "NGL": "NGL",
+    "ONLINE": "ONLINE",
+    "CORPORATE OFFICE": "ONLINE",
+    "ECOM": "ONLINE",
+    "ECOMM": "ONLINE",
+    "E COMM": "ONLINE",
+    "E-COMMERCE": "ONLINE",
+    "ECOMMERCE": "ONLINE",
+    "APP": "ONLINE",
+    "HAPP": "ONLINE",
+}
+
+CANONICAL_PHYSICAL_BRANCH_CODES: Set[str] = {
+    "TVL",
+    "CPT",
+    "TVM",
+    "TPJ",
+    "CBE",
+    "SLM",
+    "PNM",
+    "PADI",
+    "KANCHI",
+    "NGL",
+}
+
+
+def _build_canonical_loc_to_branch() -> Dict[str, str]:
+    """Build complete exact-lookup mapping of all standard location strings to canonical branch codes."""
+    mapping: Dict[str, str] = {}
+    for alias, code in SHOWROOM_CODE_CANONICAL_ALIASES.items():
+        mapping[alias] = code
+        if code == "ONLINE":
+            for suffix in (" SV", " ECOMM", " SV ECOMM"):
+                mapping[f"{alias}{suffix}"] = "ONLINE"
+        else:
+            for suffix in (" ECOMM", " SV", " SV ECOMM"):
+                mapping[f"{alias}{suffix}"] = code
+    return mapping
+
+
+# Authoritative location label -> canonical branch code mapping shared across pipelines
+CANONICAL_LOC_TO_BRANCH: Dict[str, str] = _build_canonical_loc_to_branch()
+
+
+def canonicalize_showroom_identity(location: Optional[str]) -> CanonicalLocationIdentity:
+    """
+    Centralized showroom/location canonicalization.
+
+    Normalizes known branch aliases (e.g. NAGERCOIL / NAGARKOVIL / NAGARKOVIL ECOMM /
+    NAGERCOIL SV / NAGARKOVIL SV -> NGL) while preserving channel metadata
+    (PHYSICAL vs ECOMM vs ONLINE) and keeping genuinely unknown locations distinct.
+    """
+    raw_norm = " ".join(str(location or "").strip().upper().split())
+    if not raw_norm:
+        return CanonicalLocationIdentity(
+            canonical_branch="",
+            raw_normalized="",
+            channel="UNKNOWN",
+            is_known_branch=False,
+        )
+
+    channel = "PHYSICAL"
+    base = raw_norm
+    if raw_norm.endswith(" SV ECOMM"):
+        channel = "ECOMM"
+        base = raw_norm[: -len(" SV ECOMM")].strip()
+    elif raw_norm.endswith(" ECOMM"):
+        channel = "ECOMM"
+        base = raw_norm[: -len(" ECOMM")].strip()
+    elif raw_norm.endswith(" SV"):
+        base = raw_norm[: -len(" SV")].strip()
+
+    canonical = CANONICAL_LOC_TO_BRANCH.get(raw_norm) or SHOWROOM_CODE_CANONICAL_ALIASES.get(base)
+    if canonical:
+        if canonical == "ONLINE":
+            channel = "ONLINE"
+        return CanonicalLocationIdentity(
+            canonical_branch=canonical,
+            raw_normalized=raw_norm,
+            channel=channel,
+            is_known_branch=True,
+        )
+
+    return CanonicalLocationIdentity(
+        canonical_branch=raw_norm,
+        raw_normalized=raw_norm,
+        channel="UNKNOWN",
+        is_known_branch=False,
+    )
+
+
+def canonicalize_branch_code(location: Optional[str]) -> str:
+    """Return the canonical branch code (or normalized raw string if unmapped)."""
+    return canonicalize_showroom_identity(location).canonical_branch
+
+
 class LocationAttribution(NamedTuple):
     """Result of location resolution for a single record."""
     branch: Optional[str]
@@ -63,9 +194,11 @@ class LocationResolver:
         strict_mode: bool = False,
         employee_registry: Optional[Dict[str, Dict[str, str]]] = None,
         registry_path: Optional[Path] = None,
+        allow_digital_fallback: bool = False,
     ):
         self.mappings = mappings
         self.strict_mode = strict_mode
+        self.allow_digital_fallback = allow_digital_fallback
         self.employee_to_branch = mappings.employee_to_branch
         self.showroom_to_branch = {**SHOWROOM_TO_BRANCH}
         for k, v in mappings.employee_to_branch.items():
@@ -220,13 +353,13 @@ class LocationResolver:
                 if code in emp_map:
                     base_branch = emp_map[code]
                     clean_branch = base_branch.replace(" SV", "").replace(" ECOMM", "").strip()
-                    if clean_branch == "CORPORATE OFFICE":
-                        label = "CORPORATE OFFICE" if is_ss else "CORPORATE OFFICE SV"
+                    if clean_branch in ("CORPORATE OFFICE", "ONLINE"):
+                        label = clean_branch if is_ss else f"{clean_branch} SV"
                         return LocationAttribution(
                             branch=None,
                             location=label,
                             location_2=label,
-                            is_ecomm=False,
+                            is_ecomm=True if clean_branch == "ONLINE" else False,
                             is_special=True,
                         )
                     naming = self.mappings.location_naming.get(scheme_type)
@@ -258,10 +391,33 @@ class LocationResolver:
 
                 # Code is provided but unknown in registry
                 self.unresolved_codes.add(code)
-                msg = f"Unresolved employee code '{code}' (COSTNAME: '{cost_name}'). No branch mapping found in employee registry."
-                logger.warning(msg)
+                msg = (
+                    f"Unresolved employee referral code '{code}' (COSTNAME: '{cost_name}', scheme: '{scheme_type}'). "
+                    f"No branch mapping found in employee registry."
+                )
                 if self.strict_mode:
-                    raise UnresolvedEmployeeCodeError(msg, details={"code": code, "cost_name": cost_name})
+                    logger.error(msg)
+                    raise UnresolvedEmployeeCodeError(
+                        msg, details={"code": code, "cost_name": cost_name, "scheme_type": scheme_type}
+                    )
+
+                if self.allow_digital_fallback:
+                    label = "ONLINE" if is_ss else "ONLINE SV"
+                    logger.warning(
+                        f"Unresolved employee code '{code}' (COSTNAME: '{cost_name}', scheme: '{scheme_type}') "
+                        f"for digital enrollment. Applying digital fallback to '{label}'. "
+                        f"Please add code '{code}' to config/employee_mapping.json."
+                    )
+                    return LocationAttribution(
+                        branch=None,
+                        location=label,
+                        location_2=label,
+                        is_ecomm=True,
+                        is_special=True,
+                        unresolved_code=code,
+                    )
+
+                logger.warning(msg)
                 placeholder = f"UNRESOLVED ({code})"
                 return LocationAttribution(
                     branch=None,

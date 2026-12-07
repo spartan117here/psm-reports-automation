@@ -15,8 +15,12 @@ Features:
 """
 
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+import json
 import logging
+import os
+from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 from pydantic import BaseModel, Field
@@ -58,7 +62,25 @@ DEFAULT_PHYSICAL_SHOWROOMS: List[str] = [
     "TVL", "CPT", "TVM", "TPJ", "CBE", "SLM", "PNM", "PADI", "KPM", "NGL"
 ]
 
-KNOWN_DIGITAL_SHOWROOMS: Set[str] = {"APP", "ECOM", "HAPP"}
+KNOWN_DIGITAL_SHOWROOMS: Set[str] = {"APP", "ECOM", "HAPP", "EXP01", "EXP02"}
+
+# Dynamic configuration loader to support adding showrooms via config/mappings.yaml
+try:
+    import yaml
+    _cfg_path = Path("config/mappings.yaml")
+    if _cfg_path.is_file():
+        with open(_cfg_path, "r", encoding="utf-8") as _f:
+            _raw_yaml = yaml.safe_load(_f) or {}
+            if "showroom_canonical" in _raw_yaml and isinstance(_raw_yaml["showroom_canonical"], dict):
+                for _k, _v in _raw_yaml["showroom_canonical"].items():
+                    SHOWROOM_MAPPING[str(_k).strip().upper()] = str(_v).strip().upper()
+            if "physical_showrooms" in _raw_yaml and isinstance(_raw_yaml["physical_showrooms"], list):
+                DEFAULT_PHYSICAL_SHOWROOMS = [str(_s).strip().upper() for _s in _raw_yaml["physical_showrooms"]]
+            if "digital_channels" in _raw_yaml and isinstance(_raw_yaml["digital_channels"], list):
+                KNOWN_DIGITAL_SHOWROOMS = {str(_s).strip().upper() for _s in _raw_yaml["digital_channels"]}
+except Exception:
+    pass
+
 
 
 def normalize_mobile(val: Any) -> str:
@@ -114,6 +136,546 @@ def map_showroom_label(val: Any) -> str:
         return ""
     code = str(val).strip().upper()
     return SHOWROOM_MAPPING.get(code, code)
+
+
+def normalize_scheme_type(val: Any) -> str:
+    """Normalize scheme name into SS (Subhiksham) or SV (Viruksham)."""
+    s = str(val or "").strip().upper()
+    if "VIRUKSHAM" in s or s.startswith("SV"):
+        return "SV"
+    return "SS"
+
+
+@dataclass
+class ClosingIngestionMetrics:
+    """Audit metrics for closing records ingestion, strict date isolation, and deduplication."""
+    reporting_date: str
+    historical_date_range: str
+    target_day_range: str
+    sheet_source_rows: int
+    innervex_source_rows: int
+    intra_source_duplicates: int
+    inter_source_duplicates: int
+    total_duplicates_reconciled: int
+    records_excluded_by_date: int
+    business_conflicts_detected: int
+    final_accepted_records: int
+    recovered_dates_count: int = 0
+    recovered_dates: List[str] = Field(default_factory=list)
+    verified_zero_record_dates: List[str] = Field(default_factory=list)
+    unverified_dates: List[str] = Field(default_factory=list)
+
+
+class DateVerificationStatus(BaseModel):
+    """Verification status for an individual date in Closing Scheme coverage."""
+    date: date
+    status: str  # "FETCHED_WITH_RECORDS", "VERIFIED_ZERO_RECORDS", "FAILED_UNVERIFIED", "COVERED_IN_SHEET"
+    record_count: int = 0
+    error_message: Optional[str] = None
+    source: str = "INNERVEX_API"
+
+
+_LAST_CLOSING_METRICS: Optional[ClosingIngestionMetrics] = None
+
+
+def get_last_closing_ingestion_metrics() -> Optional[ClosingIngestionMetrics]:
+    """Retrieve audit metrics from the most recent closing ingestion execution."""
+    return _LAST_CLOSING_METRICS
+
+
+class ClosingRecordList(list):
+    """Subclass of list with attached closing ingestion metrics."""
+    metrics: Optional[ClosingIngestionMetrics] = None
+
+
+def combine_closing_records(
+    sheet_records: List[Any],
+    innervex_records: List[Dict[str, Any]],
+    target_date: date,
+    log_audit: bool = True,
+) -> ClosingRecordList:
+    """
+    Combines historical Google Sheet closing records with fresh Innervex closing records
+    enforcing strict date isolation, normalized ISO date deduplication, scheme classification,
+    and zero double-counting.
+
+    Rules:
+    1. Historical Google Sheet records strictly earlier than target_date (< target_date)
+       within the reporting month are added first.
+    2. Fresh target-date records from Innervex API (== target_date) are added.
+    3. Any target-date records already in the Google Sheet (== target_date) are included
+       only if not already present in the Innervex dataset (fallback protection).
+    4. Records from outside the reporting month or future dates (> target_date) are excluded.
+    5. Deduplication key: (passbook, ISO date, canonical showroom, scheme type).
+    6. Business conflicts (e.g. conflicting weights for same identity) are logged and audited.
+    """
+    global _LAST_CLOSING_METRICS
+
+    combined_closing: List[List[Any]] = []
+    seen_records: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
+
+    intra_source_dups = 0
+    inter_source_dups = 0
+    excluded_by_date = 0
+    conflicts_detected = 0
+
+    min_hist_dt: Optional[date] = None
+    max_hist_dt: Optional[date] = None
+
+    # 1. Historical records strictly earlier than target_date (< target_date) from Google Sheet
+    for r in sheet_records:
+        if isinstance(r, (list, tuple)):
+            raw_dt = r[0] if len(r) > 0 else ""
+            raw_pb = r[2] if len(r) > 2 else ""
+            raw_sh = r[7] if len(r) > 7 else ""
+            raw_sch = r[4] if len(r) > 4 else ""
+            raw_wt = r[5] if len(r) > 5 else "0"
+            raw_name = r[1] if len(r) > 1 else ""
+            row_arr = list(r)
+        elif isinstance(r, dict):
+            raw_dt = r.get("DOCDATE") or r.get("docdate") or r.get("date") or ""
+            raw_pb = r.get("PASSBOOK") or r.get("passbook") or ""
+            raw_sh = r.get("SHOWROOM") or r.get("showroom") or r.get("costname") or ""
+            raw_sch = r.get("SCHEMENAME") or r.get("schemename") or ""
+            raw_wt = r.get("WEIGHT") or r.get("weight") or "0"
+            raw_name = r.get("NAME") or r.get("name") or ""
+            row_arr = [
+                str(raw_dt),
+                str(raw_name),
+                str(raw_pb).strip(),
+                str(r.get("MOBILE") or r.get("mobile") or ""),
+                str(raw_sch),
+                str(raw_wt),
+                str(r.get("STATUS") or r.get("status") or ""),
+                str(raw_sh),
+            ]
+        else:
+            continue
+
+        dt_obj = parse_date_safe(raw_dt)
+        if not dt_obj:
+            excluded_by_date += 1
+            continue
+
+        # Strictly inside reporting month
+        if dt_obj.year != target_date.year or dt_obj.month != target_date.month:
+            excluded_by_date += 1
+            continue
+
+        if dt_obj > target_date:
+            excluded_by_date += 1
+            continue
+
+        if dt_obj < target_date:
+            pb = str(raw_pb).strip()
+            sh = map_showroom_label(raw_sh)
+            sch = normalize_scheme_type(raw_sch)
+            dt_iso = dt_obj.isoformat()
+            key = (pb, dt_iso, sh, sch)
+
+            if min_hist_dt is None or dt_obj < min_hist_dt:
+                min_hist_dt = dt_obj
+            if max_hist_dt is None or dt_obj > max_hist_dt:
+                max_hist_dt = dt_obj
+
+            try:
+                wt_val = float(str(raw_wt).replace(",", "").strip() or 0.0)
+            except (ValueError, TypeError):
+                wt_val = 0.0
+
+            if pb:
+                if key in seen_records:
+                    intra_source_dups += 1
+                    if abs(seen_records[key]["weight"] - wt_val) > 0.01:
+                        conflicts_detected += 1
+                        logger.warning(f"Business conflict in historical sheet for {key}: weight {seen_records[key]['weight']} vs {wt_val}")
+                    continue
+                seen_records[key] = {"weight": wt_val, "source": "GOOGLE_SHEETS", "name": raw_name}
+
+            combined_closing.append(row_arr)
+
+    # 2. Fresh target-date and recovered historical records from Innervex API (<= target_date)
+    for row in innervex_records:
+        if not isinstance(row, dict):
+            continue
+        raw_dt = row.get("DOCDATE") or row.get("docdate") or row.get("date") or ""
+        dt_obj = parse_date_safe(raw_dt)
+        if not dt_obj or dt_obj.year != target_date.year or dt_obj.month != target_date.month or dt_obj > target_date:
+            excluded_by_date += 1
+            continue
+
+        pb = str(row.get("PASSBOOK") or row.get("passbook") or "").strip()
+        raw_sh = str(row.get("SHOWROOM") or row.get("showroom") or row.get("costname") or "").strip()
+        raw_sch = str(row.get("SCHEMENAME") or row.get("schemename") or "")
+        raw_wt = row.get("WEIGHT") or row.get("weight") or "0"
+        raw_name = str(row.get("NAME") or row.get("name") or "")
+
+        sh = map_showroom_label(raw_sh)
+        sch = normalize_scheme_type(raw_sch)
+        dt_iso = dt_obj.isoformat()
+        key = (pb, dt_iso, sh, sch)
+
+        try:
+            wt_val = float(str(raw_wt).replace(",", "").strip() or 0.0)
+        except (ValueError, TypeError):
+            wt_val = 0.0
+
+        if pb:
+            if key in seen_records:
+                prev_src = seen_records[key]["source"]
+                if prev_src == "INNERVEX_API":
+                    intra_source_dups += 1
+                else:
+                    inter_source_dups += 1
+                if abs(seen_records[key]["weight"] - wt_val) > 0.01:
+                    conflicts_detected += 1
+                    logger.warning(f"Business conflict for {key}: {prev_src} weight {seen_records[key]['weight']} vs Innervex {wt_val}")
+                continue
+            seen_records[key] = {"weight": wt_val, "source": "INNERVEX_API", "name": raw_name}
+
+        row_arr = [
+            str(raw_dt),
+            raw_name,
+            pb,
+            str(row.get("MOBILE") or row.get("mobile") or ""),
+            str(raw_sch),
+            str(raw_wt),
+            str(row.get("STATUS") or row.get("status") or ""),
+            raw_sh,
+        ]
+        combined_closing.append(row_arr)
+
+    # 3. Fallback for target-date records already in Google Sheet (== target_date)
+    for r in sheet_records:
+        if isinstance(r, (list, tuple)):
+            raw_dt = r[0] if len(r) > 0 else ""
+            raw_pb = r[2] if len(r) > 2 else ""
+            raw_sh = r[7] if len(r) > 7 else ""
+            raw_sch = r[4] if len(r) > 4 else ""
+            raw_wt = r[5] if len(r) > 5 else "0"
+            raw_name = r[1] if len(r) > 1 else ""
+            row_arr = list(r)
+        elif isinstance(r, dict):
+            raw_dt = r.get("DOCDATE") or r.get("docdate") or r.get("date") or ""
+            raw_pb = r.get("PASSBOOK") or r.get("passbook") or ""
+            raw_sh = r.get("SHOWROOM") or r.get("showroom") or r.get("costname") or ""
+            raw_sch = r.get("SCHEMENAME") or r.get("schemename") or ""
+            raw_wt = r.get("WEIGHT") or r.get("weight") or "0"
+            raw_name = r.get("NAME") or r.get("name") or ""
+            row_arr = [
+                str(raw_dt),
+                str(raw_name),
+                str(raw_pb).strip(),
+                str(r.get("MOBILE") or r.get("mobile") or ""),
+                str(raw_sch),
+                str(raw_wt),
+                str(r.get("STATUS") or r.get("status") or ""),
+                str(raw_sh),
+            ]
+        else:
+            continue
+
+        dt_obj = parse_date_safe(raw_dt)
+        if dt_obj and dt_obj.year == target_date.year and dt_obj.month == target_date.month and dt_obj == target_date:
+            pb = str(raw_pb).strip()
+            sh = map_showroom_label(raw_sh)
+            sch = normalize_scheme_type(raw_sch)
+            dt_iso = dt_obj.isoformat()
+            key = (pb, dt_iso, sh, sch)
+
+            try:
+                wt_val = float(str(raw_wt).replace(",", "").strip() or 0.0)
+            except (ValueError, TypeError):
+                wt_val = 0.0
+
+            if pb:
+                if key in seen_records:
+                    inter_source_dups += 1
+                    if abs(seen_records[key]["weight"] - wt_val) > 0.01:
+                        conflicts_detected += 1
+                        logger.warning(f"Business conflict for {key}: Innervex weight {seen_records[key]['weight']} vs Sheet fallback {wt_val}")
+                    continue
+                seen_records[key] = {"weight": wt_val, "source": "GOOGLE_SHEETS", "name": raw_name}
+
+            combined_closing.append(row_arr)
+
+    hist_range_str = f"{min_hist_dt.isoformat()} to {max_hist_dt.isoformat()}" if (min_hist_dt and max_hist_dt) else "None"
+    total_dups = intra_source_dups + inter_source_dups
+
+    metrics = ClosingIngestionMetrics(
+        reporting_date=target_date.isoformat(),
+        historical_date_range=hist_range_str,
+        target_day_range=target_date.isoformat(),
+        sheet_source_rows=len(sheet_records),
+        innervex_source_rows=len(innervex_records),
+        intra_source_duplicates=intra_source_dups,
+        inter_source_duplicates=inter_source_dups,
+        total_duplicates_reconciled=total_dups,
+        records_excluded_by_date=excluded_by_date,
+        business_conflicts_detected=conflicts_detected,
+        final_accepted_records=len(combined_closing),
+    )
+    _LAST_CLOSING_METRICS = metrics
+
+    if log_audit:
+        logger.info(
+            f"[Closing Deduplication Audit] Date: {metrics.reporting_date} | Historical: {metrics.historical_date_range} | "
+            f"Sheet: {metrics.sheet_source_rows:,} | Innervex: {metrics.innervex_source_rows:,} | "
+            f"Dups Reconciled: {metrics.total_duplicates_reconciled:,} (Intra: {metrics.intra_source_duplicates}, Inter: {metrics.inter_source_duplicates}) | "
+            f"Excluded: {metrics.records_excluded_by_date:,} | Accepted: {metrics.final_accepted_records:,}"
+        )
+
+    # Return ClosingRecordList with metrics attached
+    result = ClosingRecordList(combined_closing)
+    result.metrics = metrics
+    return result
+
+
+def detect_closing_date_gaps(
+    sheet_records: List[Any],
+    target_date: date,
+    month_start: Optional[date] = None,
+) -> List[date]:
+    """
+    Identifies calendar dates within the reporting month strictly prior to target_date
+    (< target_date) that are not covered in the historical Google Sheet records.
+    Returns a sorted list of missing dates that must be recovered from Innervex.
+    """
+    if month_start is None:
+        month_start = date(target_date.year, target_date.month, 1)
+
+    sheet_dates: Set[date] = set()
+    for r in sheet_records:
+        if isinstance(r, (list, tuple)):
+            raw_dt = r[0] if len(r) > 0 else ""
+        elif isinstance(r, dict):
+            raw_dt = r.get("DOCDATE") or r.get("docdate") or r.get("date") or ""
+        else:
+            continue
+        dt = parse_date_safe(raw_dt)
+        if dt and dt.year == target_date.year and dt.month == target_date.month and dt <= target_date:
+            sheet_dates.add(dt)
+
+    missing_dates: List[date] = []
+    curr = month_start
+    while curr < target_date:
+        if curr not in sheet_dates:
+            missing_dates.append(curr)
+        curr += timedelta(days=1)
+
+    return sorted(missing_dates)
+
+
+def fetch_closing_records_for_date(
+    target_date: date,
+    config_bundle: Any,
+    client: Optional[Any] = None,
+    force_download: bool = False,
+    cache_dir: Optional[Path] = None,
+) -> Tuple[List[Dict[str, Any]], DateVerificationStatus]:
+    """
+    Retrieve raw closing records for a single date with date-specific filter.
+    Checks local cache if available and not force_download.
+    Classifies date verification into:
+      - FETCHED_WITH_RECORDS (record_count > 0)
+      - VERIFIED_ZERO_RECORDS (record_count == 0)
+      - FAILED_UNVERIFIED (error on fetch)
+    """
+    # 1. Check local cache
+    if cache_dir:
+        day_dir = Path(cache_dir) / str(target_date.year) / f"{target_date.month:02d}" / f"{target_date.day:02d}"
+        cache_file = day_dir / f"close_{target_date.day:02d}_data.json"
+        meta_file = day_dir / f"close_{target_date.day:02d}_data.meta.json"
+        if not force_download and cache_file.is_file():
+            try:
+                if cache_file.stat().st_size == 0:
+                    raise ValueError("Cache file is 0 bytes")
+                with open(cache_file, "r", encoding="utf-8") as f:
+                    cached_data = json.load(f)
+                if isinstance(cached_data, list):
+                    is_valid = True
+                    if len(cached_data) == 0:
+                        # Require verified sidecar metadata for empty caches when present or detect incomplete stub
+                        if meta_file.is_file():
+                            meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                            if not (
+                                isinstance(meta, dict)
+                                and meta.get("verified") is True
+                                and meta.get("date") == target_date.isoformat()
+                                and int(meta.get("record_count", -1)) == 0
+                            ):
+                                is_valid = False
+                        else:
+                            logger.warning(f"Empty closing cache {cache_file} lacks verified zero-record sidecar; re-fetching.")
+                            is_valid = False
+                    for entry in cached_data:
+                        if not isinstance(entry, dict):
+                            is_valid = False
+                            break
+                        raw_dt = entry.get("DOCDATE") or entry.get("docdate") or entry.get("date") or ""
+                        dt_obj = parse_date_safe(raw_dt)
+                        if not dt_obj or dt_obj != target_date:
+                            logger.warning(f"Cache entry date mismatch in {cache_file}: {dt_obj} != {target_date}")
+                            is_valid = False
+                            break
+                    if is_valid:
+                        st = "FETCHED_WITH_RECORDS" if len(cached_data) > 0 else "VERIFIED_ZERO_RECORDS"
+                        return cached_data, DateVerificationStatus(
+                            date=target_date,
+                            status=st,
+                            record_count=len(cached_data),
+                            source="LOCAL_CACHE",
+                        )
+                    else:
+                        logger.warning(f"Cache validation failed for {cache_file}; falling back to Innervex API.")
+            except Exception as e:
+                logger.warning(f"Failed to read cache {cache_file}: {e}")
+
+    # 2. Query Innervex API
+    try:
+        if client is None:
+            import requests
+            from app.innervex.auth import InnervexAuthenticator
+            from app.innervex.client import InnervexClient
+            session = requests.Session()
+            if hasattr(config_bundle, "innervex"):
+                session.headers.update(config_bundle.innervex.default_headers)
+                authenticator = InnervexAuthenticator(config_bundle.innervex)
+                login_res = authenticator.login(session=session)
+                if not login_res.authenticated:
+                    return [], DateVerificationStatus(
+                        date=target_date,
+                        status="FAILED_UNVERIFIED",
+                        error_message="Innervex authentication failed",
+                        source="INNERVEX_API",
+                    )
+                client = InnervexClient(config_bundle.innervex, auth_strategy=authenticator)
+                client.session = session
+            else:
+                return [], DateVerificationStatus(
+                    date=target_date,
+                    status="FAILED_UNVERIFIED",
+                    error_message="Missing Innervex configuration in bundle",
+                    source="INNERVEX_API",
+                )
+
+        date_str = target_date.strftime("%Y-%m-%d")
+        from app.reporting.closing import REQUIRED_ACTIVE_SCHEMES, STATUS_FILTER_OPTIONS
+        quote_list = lambda items: ",".join(f"'{x}'" for x in items)
+        showrooms = getattr(getattr(config_bundle, "mappings", None), "showroom_codes", None) or []
+        form_data = {
+            "Action": "loadData",
+            "fromDate": date_str,
+            "toDate": date_str,
+            "bpCode": "",
+            "mobile": "",
+            "Export": "EXPORT",
+            "Scheme": quote_list(REQUIRED_ACTIVE_SCHEMES),
+            "showRoom": quote_list(showrooms),
+            "ReportType": "SCHEME CLOSING REPORT",
+            "Type": "SALES",
+            "status": quote_list(STATUS_FILTER_OPTIONS),
+        }
+        resp = client.post_report("/SchemeClosingReport", form_data)
+        records = resp.data if hasattr(resp, "data") and isinstance(resp.data, list) else []
+
+        # Strictly filter to target_date before saving atomically
+        records = [
+            r for r in records
+            if isinstance(r, dict)
+            and parse_date_safe(r.get("DOCDATE") or r.get("docdate") or r.get("date")) in (None, target_date)
+        ]
+
+        # Save to cache atomically if cache_dir provided
+        if cache_dir:
+            day_dir = Path(cache_dir) / str(target_date.year) / f"{target_date.month:02d}" / f"{target_date.day:02d}"
+            day_dir.mkdir(parents=True, exist_ok=True)
+            cache_file = day_dir / f"close_{target_date.day:02d}_data.json"
+            meta_file = day_dir / f"close_{target_date.day:02d}_data.meta.json"
+            tmp_data = cache_file.with_name(f"{cache_file.name}.tmp.{os.getpid()}")
+            with open(tmp_data, "w", encoding="utf-8") as f:
+                json.dump(records, f, indent=2)
+                f.flush()
+            os.replace(str(tmp_data), str(cache_file))
+            tmp_meta = meta_file.with_name(f"{meta_file.name}.tmp.{os.getpid()}")
+            with open(tmp_meta, "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "prefix": "close",
+                        "date": target_date.isoformat(),
+                        "verified": True,
+                        "record_count": len(records),
+                        "source": "INNERVEX_API",
+                    },
+                    f,
+                    indent=2,
+                )
+                f.flush()
+            os.replace(str(tmp_meta), str(meta_file))
+
+        st = "FETCHED_WITH_RECORDS" if len(records) > 0 else "VERIFIED_ZERO_RECORDS"
+        return records, DateVerificationStatus(
+            date=target_date,
+            status=st,
+            record_count=len(records),
+            source="INNERVEX_API",
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch closing records for {target_date.isoformat()}: {e}")
+        return [], DateVerificationStatus(
+            date=target_date,
+            status="FAILED_UNVERIFIED",
+            error_message=str(e),
+            source="INNERVEX_API",
+        )
+
+
+def recover_missing_closing_dates(
+    missing_dates: List[date],
+    config_bundle: Any,
+    client: Optional[Any] = None,
+    force_download: bool = False,
+    cache_dir: Optional[Path] = None,
+) -> Tuple[List[Dict[str, Any]], Dict[date, DateVerificationStatus]]:
+    """
+    Recovers all missing historical closing dates from Innervex.
+    Returns (recovered_records, verification_statuses).
+    """
+    all_recovered: List[Dict[str, Any]] = []
+    statuses: Dict[date, DateVerificationStatus] = {}
+
+    for d in missing_dates:
+        recs, st = fetch_closing_records_for_date(
+            target_date=d,
+            config_bundle=config_bundle,
+            client=client,
+            force_download=force_download,
+            cache_dir=cache_dir,
+        )
+        statuses[d] = st
+        if recs:
+            all_recovered.extend(recs)
+
+    return all_recovered, statuses
+
+
+def validate_closing_date_coverage(
+    expected_dates: List[date],
+    verification_statuses: Dict[date, DateVerificationStatus],
+) -> List[str]:
+    """
+    Validates that every expected date in the reporting range has been checked and verified.
+    Returns a list of error messages for any unverified dates.
+    """
+    errors: List[str] = []
+    for d in expected_dates:
+        st = verification_statuses.get(d)
+        if not st:
+            errors.append(f"Date {d.isoformat()} was not checked or verified in historical coverage.")
+        elif st.status == "FAILED_UNVERIFIED":
+            errors.append(f"Date {d.isoformat()} verification failed: {st.error_message or 'Unknown error'}")
+    return errors
+
 
 
 class RejoiningRow(BaseModel):

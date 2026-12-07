@@ -1,0 +1,90 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-12 11:00:03 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261112_110003.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-11-11 (Derived previous reporting day: 2026-11-11 (Reference: 2026-11-12))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 11/11/2026
+================================================================================
+Target Report Date:  11/11/2026 (2026-11-11)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:00:04)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      186 records (freshly downloaded)
+  Innervex SV:      27 records (freshly downloaded)
+  Innervex Closing: 230 records (freshly downloaded)
+
+[Stage 3: Source Discovery & Digi Readiness] Discovering worksheets for 11/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Digi Readiness Check] Verifying upstream upload in 'NOV' tab...
+  [PASS] Digi upload confirmed ready: 960 records for 11/11/2026 (latest: 2026-11-11)
+  [OK] DigiGold Raw Counts:   E COMM=2,271, Total=8,188
+  [OK] DigiSilver Raw Counts: E COMM=496, Total=1,566
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for November 2026...
+  Historical SS Rows (SS - Nov): 2,471
+  Historical SV Rows (SV - Nov): 422
+  Closing Snapshot (November - 2026): 3,284 rows (ID: snap_closing_20261111_20261112T110040_31306ecf)
+  [Enrollment SS Ingestion] Hist=2,285, Fresh=186, Fallback=15, Dups=171, Excluded=0, Accepted=2,486
+  [Enrollment SV Ingestion] Hist=422, Fresh=27, Fallback=0, Dups=0, Excluded=0, Accepted=449
+  [Closing Audit] Sheet=3,284, Innervex=230, Dups=0 (Inter: 0), Excluded=0, Accepted=3,514
+  [PASS] All pre-delivery business validations passed successfully.
+  [OK] Generated Enrollment Report: enrollment_report_20261111.png (126,640 bytes)
+  [OK] Generated Closing Report:    closing_rejoining_report_20261111.png (84,323 bytes)
+
+[Stage 9: Telegram Delivery] Delivering to 2 authorized recipients...
+  Recipient 16****9109: Photo 1 = SENT (tg_64), Photo 2 = SENT (tg_65) | Status = SUCCESS
+  Recipient 91****2037: Photo 1 = SENT (tg_66), Photo 2 = SENT (tg_67) | Status = SUCCESS
+
+================================================================================
+TELEGRAM DELIVERY VERIFICATION REPORT
+================================================================================
+Recipient:      Barath (1688169109)
+  Photo 1 (Enrollment): SENT | Message ID: tg_64
+  Photo 2 (Closing):    SENT | Message ID: tg_65
+  Overall Status:       SENT
+--------------------------------------------------------------------------------
+Recipient:      Marketing (9132692037)
+  Photo 1 (Enrollment): SENT | Message ID: tg_66
+  Photo 2 (Closing):    SENT | Message ID: tg_67
+  Overall Status:       SENT
+--------------------------------------------------------------------------------
+
+================================================================================
+PERFORMANCE BENCHMARK EXECUTION SUMMARY
+================================================================================
+  1_schedule_timing_gate             :   0.00s (  0.0%)
+  2_innervex_download                :  27.12s ( 60.4%)
+  3_digi_readiness_and_fetch         :   6.90s ( 15.4%)
+  4_sheets_historical_fetch          :   1.98s (  4.4%)
+  5_data_processing_and_dedup        :   0.14s (  0.3%)
+  6_rejoining_and_metrics            :   0.24s (  0.5%)
+  7_validation_suite                 :   0.00s (  0.0%)
+  8_image_generation                 :   0.12s (  0.3%)
+  9_telegram_delivery                :   8.36s ( 18.6%)
+--------------------------------------------------------------------------------
+  TOTAL EXECUTION TIME               :  44.89s (0.75 minutes)
+  TARGET EXECUTION TIME              : 120 - 180s (2.0 - 3.0 minutes)
+  PERFORMANCE MARGIN                 : 24.9% of allowable limit (135.1s buffer)
+================================================================================
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-12 11:00:49 +05:30
+Exit Code:       0
+Status:          SUCCESS
+================================================================================

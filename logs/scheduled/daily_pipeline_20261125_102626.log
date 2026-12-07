@@ -1,0 +1,93 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-25 10:26:26 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261125_102626.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-11-24 (Derived previous reporting day: 2026-11-24 (Reference: 2026-11-25))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 24/11/2026
+================================================================================
+Target Report Date:  24/11/2026 (2026-11-24)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       DRY RUN (Simulated)
+Digi Retry Config:   Interval=300s, Cutoff=14:00 IST, MaxRetries=Until Cutoff
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 10:26:27)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      105 records (freshly downloaded)
+  Innervex SV:      69 records (freshly downloaded)
+  Innervex Closing: 139 records (freshly downloaded)
+
+[Stage 3: Source Discovery] Discovering worksheets for 24/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for November 2026...
+  Historical SS Rows (SS - Nov): 5,290
+  Historical SV Rows (SV - Nov): 1,241
+  Closing Snapshot (November - 2026): 6,861 rows (ID: snap_closing_20261124_20261125T102652_3a80c8ec)
+  [Enrollment SS Ingestion] Hist=5,290, Fresh=105, Fallback=0, Dups=0 (Alias=0, DupAmt=₹0.00), Excluded=0, Accepted=5,395
+  [Enrollment SV Ingestion] Hist=1,241, Fresh=69, Fallback=0, Dups=0 (Alias=0, DupAmt=₹0.00), Excluded=0, Accepted=1,310
+
+[Stage 6: Scheme Closing & Rejoining] Processing and delivering Closing Report...
+  [Closing Audit] Sheet=6,861, Innervex=139, Dups=0 (Inter: 0), Excluded=0, Accepted=7,000
+  [PASS] Scheme Closing validations passed successfully.
+  [OK] Generated Closing Report Image: closing_rejoining_report_20261124.png (86,901 bytes)
+  Recipient 16****9109: Scheme Closing = SENT (tg_sim_a2cbad8fffaa)
+  Recipient 91****2037: Scheme Closing = SENT (tg_sim_8f184c1bf6a3)
+
+[Stage 7: New Enrollment] Checking prerequisites and processing Enrollment Report...
+
+[Digi Readiness Check] Verifying upstream upload in 'NOV' tab (Interval: 300s, Cutoff: 14:00 IST)...
+  [WAITING_FOR_DATA] Attempt 1: Digi upload for 24/11/2026 in 'NOV' not ready (DigiGold stale (latest: 2026-11-23); DigiSilver stale (latest: 2026-11-23) | Gold=PENDING/STALE, Silver=PENDING/STALE).
+
+[DEFERRED / SINGLE CHECK MODE] DigiGold/DigiSilver data for 24/11/2026 in 'NOV' is not ready after 1 checks (DigiGold stale (latest: 2026-11-23); DigiSilver stale (latest: 2026-11-23), latest: 2026-11-23). Single check mode (14:00 IST).
+  [POLICY] Never substitute previous day's data. Stale data was NOT sent.
+  [ALERT SENT] Delivered Digi pending notification to 16****9109
+  [ALERT SENT] Delivered Digi pending notification to 91****2037
+
+================================================================================
+TELEGRAM DELIVERY VERIFICATION REPORT
+================================================================================
+Recipient:      Barath (1688169109)
+  Photo 1 (Enrollment): DEFERRED_DIGI_PENDING | Detail: DigiGold/DigiSilver data for 24/11/2026 in 'NOV' is not ready after 1 checks (DigiGold stale (latest: 2026-11-23); DigiSilver stale (latest: 2026-11-23), latest: 2026-11-23). Single check mode (14:00 IST).
+  Photo 2 (Closing):    SENT | Detail: tg_sim_a2cbad8fffaa
+  Overall Status:       PARTIAL_SUCCESS (Closing Delivered, Enrollment Deferred)
+--------------------------------------------------------------------------------
+Recipient:      Marketing (9132692037)
+  Photo 1 (Enrollment): DEFERRED_DIGI_PENDING | Detail: DigiGold/DigiSilver data for 24/11/2026 in 'NOV' is not ready after 1 checks (DigiGold stale (latest: 2026-11-23); DigiSilver stale (latest: 2026-11-23), latest: 2026-11-23). Single check mode (14:00 IST).
+  Photo 2 (Closing):    SENT | Detail: tg_sim_8f184c1bf6a3
+  Overall Status:       PARTIAL_SUCCESS (Closing Delivered, Enrollment Deferred)
+--------------------------------------------------------------------------------
+
+================================================================================
+PERFORMANCE BENCHMARK EXECUTION SUMMARY
+================================================================================
+  1_schedule_timing_gate             :   0.00s (  0.0%)
+  2_innervex_download                :  21.11s ( 73.7%)
+  3_monthly_source_discovery         :   2.07s (  7.2%)
+  4_sheets_historical_fetch          :   2.22s (  7.8%)
+  5_data_processing_and_dedup        :   0.30s (  1.1%)
+  6_closing_rejoining_execution      :   0.79s (  2.8%)
+  7_new_enrollment_execution         :   2.13s (  7.4%)
+--------------------------------------------------------------------------------
+  TOTAL EXECUTION TIME               :  28.65s (0.48 minutes)
+  TARGET EXECUTION TIME              : 120 - 180s (2.0 - 3.0 minutes)
+  PERFORMANCE MARGIN                 : 15.9% of allowable limit (151.3s buffer)
+================================================================================
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-25 10:26:56 +05:30
+Exit Code:       2
+Status:          PARTIAL_SUCCESS (Closing Delivered, Enrollment Deferred / Waiting for Data)
+================================================================================

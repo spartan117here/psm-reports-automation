@@ -3,6 +3,7 @@
 import logging
 import time
 from typing import Any, Dict, Optional
+import urllib.parse
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -72,6 +73,10 @@ class InnervexClient:
         last_exception = None
         response = None
 
+        parsed_url = urllib.parse.urlparse(url)
+        host = parsed_url.hostname or "unknown"
+        port = parsed_url.port or (443 if parsed_url.scheme == "https" else 80)
+
         for attempt in range(1, max_attempts + 1):
             try:
                 response = self.session.post(
@@ -82,19 +87,33 @@ class InnervexClient:
                 break
             except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
                 last_exception = e
+                is_refused = "10061" in str(e) or "refused" in str(e).lower()
+                category = "Connection refused (service down or restarting)" if is_refused else "Connection timeout/network drop"
                 if attempt < max_attempts:
                     sleep_time = self.config.backoff_factor ** attempt
                     logger.warning(
-                        f"Innervex request to {url} timed out or connection failed (attempt {attempt}/{max_attempts}): {e}. "
+                        f"Innervex request to {url} ({host}:{port}) failed (attempt {attempt}/{max_attempts}, {category}): {e}. "
                         f"Retrying in {sleep_time:.1f}s..."
                     )
                     time.sleep(sleep_time)
                 else:
-                    logger.error(f"Network error while connecting to Innervex after {attempt} attempts: {e}")
-                    raise InnervexConnectionError(f"Failed to connect to Innervex at {url} after {attempt} attempts: {e}") from e
+                    logger.critical(f"Network error while connecting to Innervex after {attempt} attempts at {host}:{port} ({category}): {e}")
+                    raise InnervexConnectionError(
+                        f"Failed to connect to Innervex at {url} (Host: {host}, Port: {port}) after {attempt} attempts: {e}",
+                        details={
+                            "host": host,
+                            "port": port,
+                            "endpoint": endpoint_path,
+                            "attempts": attempt,
+                            "category": category,
+                        },
+                    ) from e
             except requests.exceptions.RequestException as e:
-                logger.error(f"Network error while connecting to Innervex: {e}")
-                raise InnervexConnectionError(f"Failed to connect to Innervex at {url}: {e}") from e
+                logger.error(f"Non-retryable request error while connecting to Innervex at {host}:{port}: {e}")
+                raise InnervexConnectionError(
+                    f"Failed to connect to Innervex at {url} (Host: {host}, Port: {port}): {e}",
+                    details={"host": host, "port": port, "endpoint": endpoint_path},
+                ) from e
 
         if response.status_code != 200:
             logger.error(f"Innervex returned HTTP {response.status_code}: {response.text[:200]}")

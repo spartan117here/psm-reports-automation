@@ -12,7 +12,9 @@ Implements the confirmed authentication flow:
 from abc import ABC, abstractmethod
 import logging
 import os
+import time
 from typing import Any, Dict, List, Optional
+import urllib.parse
 from pydantic import BaseModel, Field, PrivateAttr
 import requests
 
@@ -175,19 +177,53 @@ class InnervexAuthenticator(AuthStrategy):
 
         logger.info("Initiating Innervex authentication POST to %s", login_url)
 
-        # 3. Dispatch POST request
-        try:
-            response = session.post(
-                login_url,
-                data=form_data,
-                headers=request_headers,
-                timeout=self.config.timeout_seconds,
-            )
-        except requests.exceptions.RequestException as e:
-            logger.error("Connection error during Innervex authentication: %s", type(e).__name__)
-            raise InnervexConnectionError(
-                f"Failed to connect to Innervex at {login_url}: {e}"
-            ) from e
+        # 3. Dispatch POST request with exponential backoff retry for network resilience
+        max_attempts = max(1, getattr(self.config, "max_retries", 3))
+        backoff_factor = getattr(self.config, "backoff_factor", 1.5)
+        parsed_url = urllib.parse.urlparse(login_url)
+        host = parsed_url.hostname or "unknown"
+        port = parsed_url.port or (443 if parsed_url.scheme == "https" else 80)
+
+        response = None
+        for attempt in range(1, max_attempts + 1):
+            try:
+                response = session.post(
+                    login_url,
+                    data=form_data,
+                    headers=request_headers,
+                    timeout=self.config.timeout_seconds,
+                )
+                break
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+                is_refused = "10061" in str(e) or "refused" in str(e).lower()
+                category = "Connection refused (service down or restarting)" if is_refused else "Connection timeout/network drop"
+                if attempt < max_attempts:
+                    sleep_time = backoff_factor ** attempt
+                    logger.warning(
+                        f"Innervex login attempt {attempt}/{max_attempts} failed ({category}) at {host}:{port}: {e}. "
+                        f"Retrying in {sleep_time:.1f}s..."
+                    )
+                    time.sleep(sleep_time)
+                else:
+                    logger.critical(
+                        f"Innervex authentication completely unreachable after {attempt} attempts at {host}:{port} ({category}): {e}"
+                    )
+                    raise InnervexConnectionError(
+                        f"Failed to connect to Innervex at {login_url} (Host: {host}, Port: {port}) after {attempt} attempts: {e}",
+                        details={
+                            "host": host,
+                            "port": port,
+                            "endpoint": login_endpoint,
+                            "attempts": attempt,
+                            "category": category,
+                        },
+                    ) from e
+            except requests.exceptions.RequestException as e:
+                logger.error("Non-retryable error during Innervex authentication at %s:%s: %s", host, port, e)
+                raise InnervexConnectionError(
+                    f"Failed to connect to Innervex at {login_url} (Host: {host}, Port: {port}): {e}",
+                    details={"host": host, "port": port, "endpoint": login_endpoint},
+                ) from e
 
         # 4. Validate HTTP status code
         if response.status_code != 200:

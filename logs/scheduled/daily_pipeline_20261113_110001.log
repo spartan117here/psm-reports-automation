@@ -1,0 +1,62 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-13 11:00:01 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261113_110001.log
+================================================================================
+python.exe : Unresolved employee code '1685' (COSTNAME: 'HAPP'). No branch mapping found in employee registry.
+At C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_scheduled_daily.ps1:63 char:15
++     $rawOut = & $pythonExe $scriptPath @pipelineArgs 2>&1
++               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unresolved empl...loyee registry.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[Business Calendar] Resolved target date: 2026-11-12 (Derived previous reporting day: 2026-11-12 (Reference: 2026-11-13))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 12/11/2026
+================================================================================
+Target Report Date:  12/11/2026 (2026-11-12)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:00:03)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      233 records (freshly downloaded)
+  Innervex SV:      43 records (freshly downloaded)
+  Innervex Closing: 180 records (freshly downloaded)
+
+[Stage 3: Source Discovery & Digi Readiness] Discovering worksheets for 12/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Digi Readiness Check] Verifying upstream upload in 'NOV' tab...
+  [PASS] Digi upload confirmed ready: 1,022 records for 12/11/2026 (latest: 2026-11-12)
+  [OK] DigiGold Raw Counts:   E COMM=2,568, Total=9,012
+  [OK] DigiSilver Raw Counts: E COMM=572, Total=1,748
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for November 2026...
+  Historical SS Rows (SS - Nov): 2,471
+  Historical SV Rows (SV - Nov): 449
+  Closing Snapshot (November - 2026): 3,514 rows (ID: snap_closing_20261112_20261113T110037_4b261539)
+  [Enrollment SS Ingestion] Hist=2,471, Fresh=233, Fallback=0, Dups=0 (Alias=0, DupAmt=₹0.00), Excluded=0, Accepted=2,704
+  [Enrollment SV Ingestion] Hist=449, Fresh=43, Fallback=0, Dups=0 (Alias=0, DupAmt=₹0.00), Excluded=0, Accepted=492
+  [Closing Audit] Sheet=3,514, Innervex=180, Dups=0 (Inter: 0), Excluded=0, Accepted=3,694
+
+[VALIDATION FAILED] Unmapped locations found: SS=1, SV=0
+  [ALERT SENT] Delivered error notification to 16****9109
+  [ALERT SENT] Delivered error notification to 91****2037
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-13 11:00:43 +05:30
+Exit Code:       1
+Status:          FAILED
+================================================================================

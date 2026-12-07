@@ -67,6 +67,7 @@ location_naming:
 
 # Verified master employee registry file
 employee_registry_path: "config/employee_mapping.json"
+allow_digital_fallback: true
 
 # Canonical showroom mappings across closing and reporting pipelines
 showroom_canonical:
@@ -95,5 +96,27 @@ showroom_canonical:
   NGL: "NGL"
   NAGERCOIL: "NGL"
   NAGARKOVIL: "NGL"
+
+# Confirmed canonical physical showrooms (10 physical branches)
+physical_showrooms:
+  - "TVL"
+  - "CPT"
+  - "TVM"
+  - "TPJ"
+  - "CBE"
+  - "SLM"
+  - "PNM"
+  - "PADI"
+  - "KPM"
+  - "NGL"
+
+# Confirmed digital / online / exhibition transaction channels
+digital_channels:
+  - "APP"
+  - "ECOM"
+  - "HAPP"
+  - "EXP01"
+  - "EXP02"
+
 
 

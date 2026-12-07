@@ -1,0 +1,107 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-12-03 11:00:01 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261203_110001.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-12-02 (Derived previous reporting day: 2026-12-02 (Reference: 2026-12-03))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 02/12/2026
+================================================================================
+Target Report Date:  02/12/2026 (2026-12-02)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+Digi Retry Config:   Interval=300s, Cutoff=14:00 IST, MaxRetries=Until Cutoff
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:00:03)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      120 records (freshly downloaded)
+  Innervex SV:      33 records (freshly downloaded)
+  Innervex Closing: 171 records (freshly downloaded)
+
+[Stage 3: Source Discovery] Discovering worksheets for 02/12/2026...
+  [DISCOVERED] SS Tab:       'SS - Dec'
+  [DISCOVERED] SV Tab:       'SV - Dec'
+  [DISCOVERED] Closing Tab:  'December - 2026'
+  [DISCOVERED] Digi Raw Tab: 'DEC'
+  [DISCOVERED] Digi Pivot:   'DEC Pivot'
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for December 2026...
+  Historical SS Rows (SS - Dec): 256
+  Historical SV Rows (SV - Dec): 60
+  Closing Snapshot (December - 2026): 127 rows (ID: snap_closing_20261202_20261203T110050_15584d41)
+Unresolved employee code '3751' (COSTNAME: 'APP', scheme: 'ss') for digital enrollment. Applying digital fallback to 'ONLINE'. Please add code '3751' to config/employee_mapping.json.
+Preserved specific showroom referral for MSNO=APP27SCTM/2686830 (2026-12-02): keeping 'POONAMALLEE ECOMM' [innervex_fresh] (canonical=PNM) over incoming generic 'ONLINE' [sheet_fallback]
+Reconciled SS digital transaction attribution for MSNO=APP27SCTM/2683323 (2026-12-02): upgrading from generic 'ONLINE' [innervex_fresh] to specific showroom referral 'TIRUNELVELI ECOMM' [sheet_fallback] (canonical=TVL)
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1187 (2026-12-02) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹10,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1191 (2026-12-02) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹5,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1181 (2026-12-02) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹1,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1180 (2026-12-02) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹2,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1192 (2026-12-02) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹2,000.00
+  [Enrollment SS Ingestion] Hist=136, Fresh=120, Fallback=0, Dups=120 (Alias=6, DupAmt=₹732,500.00), Excluded=0, Accepted=256
+  [Enrollment SV Ingestion] Hist=27, Fresh=33, Fallback=0, Dups=33 (Alias=0, DupAmt=₹7,228,522.00), Excluded=0, Accepted=60
+    [Alias Dedup] SS MSNO=NGL27SCT/1187 (2026-12-02): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹10,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1191 (2026-12-02): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹5,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1181 (2026-12-02): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹1,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1180 (2026-12-02): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹2,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1192 (2026-12-02): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹2,000.00)
+
+[Stage 6: Scheme Closing & Rejoining] Processing and delivering Closing Report...
+  [Closing Audit] Sheet=127, Innervex=171, Dups=0 (Inter: 0), Excluded=0, Accepted=298
+  [PASS] Scheme Closing validations passed successfully.
+  [OK] Generated Closing Report Image: closing_rejoining_report_20261202.png (76,543 bytes)
+  Recipient 16****9109: Scheme Closing = SENT (tg_130)
+  Recipient 91****2037: Scheme Closing = SENT (tg_131)
+
+[Stage 7: New Enrollment] Checking prerequisites and processing Enrollment Report...
+
+[Digi Readiness Check] Verifying upstream upload in 'DEC' tab (Interval: 300s, Cutoff: 14:00 IST)...
+  [READY] DigiGold and DigiSilver confirmed ready at 11:00:54 IST: 862 records for 02/12/2026 (Gold=709, Silver=153, Latest=2026-12-02)
+  [OK] DigiGold Raw Counts:   E COMM=577, Total=1,266
+  [OK] DigiSilver Raw Counts: E COMM=126, Total=289
+  [PASS] New Enrollment validations passed successfully.
+  [OK] Generated Enrollment Report Image: enrollment_report_20261202.png (119,710 bytes)
+  Recipient 16****9109: New Enrollment = SENT (tg_132)
+  Recipient 91****2037: New Enrollment = SENT (tg_133)
+
+================================================================================
+TELEGRAM DELIVERY VERIFICATION REPORT
+================================================================================
+Recipient:      Barath (1688169109)
+  Photo 1 (Enrollment): SENT | Detail: tg_132
+  Photo 2 (Closing):    SENT | Detail: tg_130
+  Overall Status:       SUCCESS
+--------------------------------------------------------------------------------
+Recipient:      Marketing (9132692037)
+  Photo 1 (Enrollment): SENT | Detail: tg_133
+  Photo 2 (Closing):    SENT | Detail: tg_131
+  Overall Status:       SUCCESS
+--------------------------------------------------------------------------------
+
+================================================================================
+PERFORMANCE BENCHMARK EXECUTION SUMMARY
+================================================================================
+  1_schedule_timing_gate             :   0.00s (  0.0%)
+  2_innervex_download                :  42.07s ( 75.9%)
+  3_monthly_source_discovery         :   3.10s (  5.6%)
+  4_sheets_historical_fetch          :   1.90s (  3.4%)
+  5_data_processing_and_dedup        :   0.05s (  0.1%)
+  6_closing_rejoining_execution      :   4.10s (  7.4%)
+  7_new_enrollment_execution         :   4.14s (  7.5%)
+--------------------------------------------------------------------------------
+  TOTAL EXECUTION TIME               :  55.43s (0.92 minutes)
+  TARGET EXECUTION TIME              : 120 - 180s (2.0 - 3.0 minutes)
+  PERFORMANCE MARGIN                 : 30.8% of allowable limit (124.6s buffer)
+================================================================================
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-12-03 11:00:58 +05:30
+Exit Code:       0
+Status:          SUCCESS
+================================================================================

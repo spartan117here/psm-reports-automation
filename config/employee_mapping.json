@@ -1,5 +1,6 @@
 {
   "ss": {
+    "10016878": "ONLINE",
     "1": "CORPORATE OFFICE",
     "3": "CORPORATE OFFICE",
     "4": "CORPORATE OFFICE",
@@ -1305,7 +1306,15 @@
     "1677": "CHROMEPET",
     "1679": "TIRUNELVELI",
     "1680": "TIRUNELVELI",
-    "1686": "TIRUNELVELI"
+    "1686": "TIRUNELVELI",
+    "1685": "TIRUNELVELI",
+    "3476": "ONLINE",
+    "3506": "NAGERCOIL",
+    "3442": "CHROMEPET",
+    "3466": "CORPORATE OFFICE",
+    "3366": "COIMBATORE",
+    "3539": "KANCHEEPURAM",
+    "3586": "NAGERCOIL"
   },
   "sv": {
     "1": "CORPORATE OFFICE SV",
@@ -2613,11 +2622,19 @@
     "1677": "CHROMEPET SV",
     "1679": "TIRUNELVELI SV",
     "1680": "TIRUNELVELI SV",
-    "1686": "TIRUNELVELI SV"
+    "1686": "TIRUNELVELI SV",
+    "1685": "TIRUNELVELI SV",
+    "3476": "ONLINE SV",
+    "3506": "NAGERCOIL SV",
+    "3442": "CHROMEPET SV",
+    "3466": "CORPORATE OFFICE SV",
+    "3366": "COIMBATORE SV",
+    "3539": "KANCHEEPURAM SV",
+    "3586": "NAGERCOIL SV"
   },
   "metadata": {
-    "source": "Google Sheets Employees tab (1301 codes) + verified HAPP agent codes (1676, 1677, 1679, 1680, 1686) from production sheets",
-    "total_ss_codes": 1306,
-    "total_sv_codes": 1306
+    "source": "Google Sheets Employees tab + Digi Employee masters (verified HAPP/ECOMM codes: 1676, 1677, 1679, 1680, 1686, 3366, 3539, 3586)",
+    "total_ss_codes": 1315,
+    "total_sv_codes": 1314
   }
 }

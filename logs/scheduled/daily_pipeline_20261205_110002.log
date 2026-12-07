@@ -1,0 +1,94 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-12-05 11:00:02 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261205_110002.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-12-04 (Derived previous reporting day: 2026-12-04 (Reference: 2026-12-05))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 04/12/2026
+================================================================================
+Target Report Date:  04/12/2026 (2026-12-04)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+Digi Retry Config:   Interval=300s, Cutoff=14:00 IST, MaxRetries=Until Cutoff
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:00:04)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      126 records (freshly downloaded)
+  Innervex SV:      35 records (freshly downloaded)
+  Innervex Closing: 192 records (freshly downloaded)
+
+[Stage 3: Source Discovery] Discovering worksheets for 04/12/2026...
+  [DISCOVERED] SS Tab:       'SS - Dec'
+  [DISCOVERED] SV Tab:       'SV - Dec'
+  [DISCOVERED] Closing Tab:  'December - 2026'
+  [DISCOVERED] Digi Raw Tab: 'DEC'
+  [DISCOVERED] Digi Pivot:   'DEC Pivot'
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for December 2026...
+  Historical SS Rows (SS - Dec): 372
+  Historical SV Rows (SV - Dec): 81
+  Closing Snapshot (December - 2026): 438 rows (ID: snap_closing_20261204_20261205T110056_2bb9f46c)
+  [Enrollment SS Ingestion] Hist=372, Fresh=125, Fallback=0, Dups=1 (Alias=0, DupAmt=₹30,000.00), Excluded=0, Accepted=497
+  [Enrollment SV Ingestion] Hist=81, Fresh=35, Fallback=0, Dups=0 (Alias=0, DupAmt=₹0.00), Excluded=0, Accepted=116
+
+[Stage 6: Scheme Closing & Rejoining] Processing and delivering Closing Report...
+  [Closing Audit] Sheet=438, Innervex=192, Dups=0 (Inter: 0), Excluded=0, Accepted=630
+  [PASS] Scheme Closing validations passed successfully.
+  [OK] Generated Closing Report Image: closing_rejoining_report_20261204.png (79,582 bytes)
+  Recipient 16****9109: Scheme Closing = SENT (tg_138)
+  Recipient 91****2037: Scheme Closing = SENT (tg_139)
+
+[Stage 7: New Enrollment] Checking prerequisites and processing Enrollment Report...
+
+[Digi Readiness Check] Verifying upstream upload in 'DEC' tab (Interval: 300s, Cutoff: 14:00 IST)...
+  [READY] DigiGold and DigiSilver confirmed ready at 11:01:00 IST: 922 records for 04/12/2026 (Gold=767, Silver=155, Latest=2026-12-04)
+  [OK] DigiGold Raw Counts:   E COMM=906, Total=2,555
+  [OK] DigiSilver Raw Counts: E COMM=178, Total=556
+  [PASS] New Enrollment validations passed successfully.
+  [OK] Generated Enrollment Report Image: enrollment_report_20261204.png (125,010 bytes)
+  Recipient 16****9109: New Enrollment = SENT (tg_140)
+  Recipient 91****2037: New Enrollment = SENT (tg_141)
+
+================================================================================
+TELEGRAM DELIVERY VERIFICATION REPORT
+================================================================================
+Recipient:      Barath (1688169109)
+  Photo 1 (Enrollment): SENT | Detail: tg_140
+  Photo 2 (Closing):    SENT | Detail: tg_138
+  Overall Status:       SUCCESS
+--------------------------------------------------------------------------------
+Recipient:      Marketing (9132692037)
+  Photo 1 (Enrollment): SENT | Detail: tg_141
+  Photo 2 (Closing):    SENT | Detail: tg_139
+  Overall Status:       SUCCESS
+--------------------------------------------------------------------------------
+
+================================================================================
+PERFORMANCE BENCHMARK EXECUTION SUMMARY
+================================================================================
+  1_schedule_timing_gate             :   0.00s (  0.0%)
+  2_innervex_download                :  38.61s ( 63.3%)
+  3_monthly_source_discovery         :   6.37s ( 10.4%)
+  4_sheets_historical_fetch          :   7.45s ( 12.2%)
+  5_data_processing_and_dedup        :   0.04s (  0.1%)
+  6_closing_rejoining_execution      :   3.89s (  6.4%)
+  7_new_enrollment_execution         :   4.58s (  7.5%)
+--------------------------------------------------------------------------------
+  TOTAL EXECUTION TIME               :  61.00s (1.02 minutes)
+  TARGET EXECUTION TIME              : 120 - 180s (2.0 - 3.0 minutes)
+  PERFORMANCE MARGIN                 : 33.9% of allowable limit (119.0s buffer)
+================================================================================
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-12-05 11:01:05 +05:30
+Exit Code:       0
+Status:          SUCCESS
+================================================================================

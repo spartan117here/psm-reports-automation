@@ -1,0 +1,53 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-26 11:00:02 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261126_110002.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-11-25 (Derived previous reporting day: 2026-11-25 (Reference: 2026-11-26))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 25/11/2026
+================================================================================
+Target Report Date:  25/11/2026 (2026-11-25)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+Digi Retry Config:   Interval=300s, Cutoff=14:00 IST, MaxRetries=Until Cutoff
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:00:04)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      145 records (freshly downloaded)
+  Innervex SV:      72 records (freshly downloaded)
+  Innervex Closing: 135 records (freshly downloaded)
+
+[Stage 3: Source Discovery] Discovering worksheets for 25/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for November 2026...
+  Historical SS Rows (SS - Nov): 5,540
+  Historical SV Rows (SV - Nov): 1,382
+  Closing Snapshot (November - 2026): 7,135 rows (ID: snap_closing_20261125_20261126T110038_f9486271)
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1041 (2026-11-25) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹15,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1035 (2026-11-25) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹2,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1036 (2026-11-25) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹2,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1025 (2026-11-25) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹15,000.00
+Ambiguous SV transaction identity for MSNO=APP27SCTM/2587277 on 2026-11-25: existing location 'CHROMEPET SV ECOMM' (canonical=CPT, channel=ECOMM, source=innervex_fresh) conflicts with incoming 'COIMBATORE SV ECOMM' (canonical=CBE, channel=ECOMM, source=sheet_fallback).
+
+[CRITICAL DEDUPLICATION HALT] Ambiguous transaction identity halted pipeline: Ambiguous SV transaction identity for MSNO=APP27SCTM/2587277 on 2026-11-25: existing location 'CHROMEPET SV ECOMM' (canonical=CPT, channel=ECOMM, source=innervex_fresh) conflicts with incoming 'COIMBATORE SV ECOMM' (canonical=CBE, channel=ECOMM, source=sheet_fallback).
+  [ALERT SENT] Delivered [FATAL_ERROR] notification to 16****9109
+  [ALERT SENT] Delivered [FATAL_ERROR] notification to 91****2037
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-26 11:00:41 +05:30
+Exit Code:       1
+Status:          FAILED
+================================================================================

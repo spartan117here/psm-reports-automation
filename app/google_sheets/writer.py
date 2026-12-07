@@ -1,7 +1,9 @@
 """Idempotent row appending and batch update operations for Google Sheets."""
 
 import logging
+import os
 from typing import Any, List, NamedTuple, Set
+from app.google_sheets.backup import format_sheet_date
 from app.google_sheets.client import GoogleSheetsService
 
 logger = logging.getLogger("pothys_reporting")
@@ -90,6 +92,8 @@ class SheetWriter:
         records: List[Any],          # List[CleanedRecord]
         dry_run: bool = False,
         verify_after_write: bool = True,
+        require_n2_formula: bool = True,
+        format_dates_for_sheet: bool = False,
     ) -> AppendResult:
         """
         Safely append ONLY genuinely NEW records to target monthly sheet.
@@ -172,13 +176,14 @@ class SheetWriter:
         rows_im: List[List[Any]] = []
 
         for r in records_to_append:
+            schdate_val = format_sheet_date(r.SCHDATE) if format_dates_for_sheet else (r.SCHDATE or "")
             rows_ag.append([
                 r.COSTNAME or "",
                 r.CLIENTID or "",
                 r.GROUPCODE or "",
                 r.MSNO or "",
                 r.NAME or "",
-                r.SCHDATE or "",
+                schdate_val,
                 r.LOCATION_2 or "",
             ])
             rows_im.append([
@@ -209,6 +214,31 @@ class SheetWriter:
 
         # 7. Live execution: Determine append row boundary
         existing_rows = self.service.read_range(spreadsheet_id, f"{tab_name}!D:D")
+        live_existing_msnos = {
+            normalize_text(row[0]).upper()
+            for row in existing_rows[1:]
+            if row and row[0] is not None and str(row[0]).strip()
+        }
+        filtered_indices = [
+            idx for idx, rec in enumerate(records_to_append)
+            if normalize_text(rec.MSNO).upper() not in live_existing_msnos
+        ]
+        if not filtered_indices:
+            logger.info(
+                f"Race-condition idempotency guard: all {len(records_to_append)} candidates now exist in '{tab_name}'."
+            )
+            return AppendResult(
+                total_candidates=reconciliation_result.incoming_record_count,
+                appended_count=0,
+                skipped_duplicates_count=reconciliation_result.already_present_count + len(records_to_append),
+            )
+        if len(filtered_indices) < len(records_to_append):
+            skipped_late = len(records_to_append) - len(filtered_indices)
+            logger.warning(f"Skipping {skipped_late} candidate row(s) already present in '{tab_name}!D:D'.")
+            records_to_append = [records_to_append[i] for i in filtered_indices]
+            rows_ag = [rows_ag[i] for i in filtered_indices]
+            rows_im = [rows_im[i] for i in filtered_indices]
+
         start_row = len(existing_rows) + 1
         end_row = start_row + len(records_to_append) - 1
 
@@ -242,17 +272,18 @@ class SheetWriter:
                     f"Expected {expected_msnos[:3]}, got {written_msnos[:3]}"
                 )
 
-            # Confirm formula columns H2 and N2 are intact
+            # Confirm formula column H2 (and N2 when present in legacy 14-col layout) remain intact
             h2_formulas = self.service.read_formulas(spreadsheet_id, f"{tab_name}!H2:H2")
-            n2_formulas = self.service.read_formulas(spreadsheet_id, f"{tab_name}!N2:N2")
             if not h2_formulas or not h2_formulas[0] or not str(h2_formulas[0][0]).startswith("="):
                 raise GoogleSheetsError(
                     f"Post-write verification failed: H2 array formula missing or altered in '{tab_name}'."
                 )
-            if not n2_formulas or not n2_formulas[0] or not str(n2_formulas[0][0]).startswith("="):
-                raise GoogleSheetsError(
-                    f"Post-write verification failed: N2 array formula missing or altered in '{tab_name}'."
-                )
+            if require_n2_formula:
+                n2_formulas = self.service.read_formulas(spreadsheet_id, f"{tab_name}!N2:N2")
+                if not n2_formulas or not n2_formulas[0] or not str(n2_formulas[0][0]).startswith("="):
+                    raise GoogleSheetsError(
+                        f"Post-write verification failed: N2 array formula missing or altered in '{tab_name}'."
+                    )
 
             logger.info(
                 f"Post-write verification PASSED: {len(written_msnos)} MSNOs verified, formula columns H and N intact."

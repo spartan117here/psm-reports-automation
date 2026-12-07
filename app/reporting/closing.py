@@ -294,17 +294,31 @@ class CleanedClosingRecord(BaseModel):
     """Cleaned 7-column closing record for Google Sheets columns A through G."""
     docdate: str = Field(..., description="A: DOCDATE (DD/MM/YYYY)")
     name: str = Field(..., description="B: NAME")
-    mobile: str = Field(..., description="C: MOBILE")
-    schemename: str = Field(..., description="D: SCHEMENAME")
-    weight: float = Field(..., description="E: WEIGHT")
-    status: str = Field(..., description="F: STATUS")
-    showroom: str = Field(..., description="G: SHOWROOM")
+    mobile: str = Field(..., description="C: MOBILE (or D in 10-col schema)")
+    schemename: str = Field(..., description="D: SCHEMENAME (or E in 10-col schema)")
+    weight: float = Field(..., description="E: WEIGHT (or F in 10-col schema)")
+    status: str = Field(..., description="F: STATUS (or G in 10-col schema)")
+    showroom: str = Field(..., description="G: SHOWROOM (or H in 10-col schema)")
+    passbook: str = Field(default="", description="C: PASSBOOK (10-col live schema)")
 
     def to_row_values(self) -> List[Any]:
-        """Convert record to Google Sheets A:G row values."""
+        """Convert record to Google Sheets A:G row values (legacy 9-col layout)."""
         return [
             self.docdate,
             self.name,
+            self.mobile,
+            self.schemename,
+            self.weight,
+            self.status,
+            self.showroom,
+        ]
+
+    def to_row_values_with_passbook(self) -> List[Any]:
+        """Convert record to Google Sheets A:H row values (10-col live layout with PASSBOOK)."""
+        return [
+            self.docdate,
+            self.name,
+            self.passbook,
             self.mobile,
             self.schemename,
             self.weight,
@@ -662,6 +676,7 @@ class ClosingReportCleaner:
             raw_scheme = str(row.get("SCHEMENAME") or row.get("SCHEME") or "").strip()
             raw_docdate = row.get("DOCDATE")
             raw_name = str(row.get("NAME") or "").strip()
+            raw_passbook = str(row.get("PASSBOOK") or row.get("passbook") or "").strip()
             raw_mobile = row.get("MOBILE")
             raw_weight = row.get("WEIGHT")
             raw_status = str(row.get("STATUS") or "").strip()
@@ -713,6 +728,7 @@ class ClosingReportCleaner:
                 weight=weight_val,
                 status=raw_status,
                 showroom=raw_showroom,
+                passbook=raw_passbook,
             )
             cleaned_records.append(cleaned_rec)
             schemes_found.add(raw_scheme)
@@ -753,12 +769,74 @@ class ClosingSheetSync:
             "GOOGLE_SHEET_CLOSED_REJOINING_ID", DEFAULT_CLOSED_REJOINING_SPREADSHEET_ID
         )
 
-    def find_last_data_row(self, tab_name: str) -> int:
+    def detect_sheet_schema(self, tab_name: str) -> Dict[str, Any]:
         """
-        Find the last populated row in columns A through G of the destination tab.
-        Inspects A:G specifically, ignoring summary/pivot tables horizontally to the right.
+        Inspect row 1 headers in the Closing tab to distinguish live 10-column tabs
+        (A:H data with PASSBOOK in Col C + I:J formulas) from legacy 9-column tabs
+        (A:G data + H:I formulas). Fails closed on unexpected live headers.
         """
-        data_rows = self.service.read_range(self.spreadsheet_id, f"{tab_name}!A1:G")
+        hdr_rows = self.service.read_range(self.spreadsheet_id, f"{tab_name}!A1:J1")
+        if not hdr_rows or not hdr_rows[0]:
+            if isinstance(self.service, MockGoogleSheetsService):
+                return {
+                    "schema": "9_col_legacy",
+                    "data_range_cols": "A1:G",
+                    "data_col_end": "G",
+                    "formula_start_col": "H",
+                    "formula_end_col": "I",
+                }
+            raise GoogleSheetsError(
+                f"Pre-write schema check failed: '{tab_name}!A1:J1' header row is empty."
+            )
+
+        cols = [str(c).strip().upper() if c is not None else "" for c in hdr_rows[0]]
+        if (
+            len(cols) >= 10
+            and cols[0] == "DOCDATE"
+            and cols[1] == "NAME"
+            and cols[2] == "PASSBOOK"
+            and cols[3] == "MOBILE"
+            and cols[4] == "SCHEMENAME"
+            and cols[5] == "WEIGHT"
+            and cols[6] == "STATUS"
+            and cols[7] == "SHOWROOM"
+        ):
+            return {
+                "schema": "10_col_passbook",
+                "data_range_cols": "A1:H",
+                "data_col_end": "H",
+                "formula_start_col": "I",
+                "formula_end_col": "J",
+            }
+
+        if (
+            len(cols) >= 7
+            and cols[0] == "DOCDATE"
+            and cols[1] == "NAME"
+            and cols[2] == "MOBILE"
+            and cols[3] == "SCHEMENAME"
+            and cols[4] == "WEIGHT"
+            and cols[5] == "STATUS"
+            and cols[6] == "SHOWROOM"
+        ):
+            return {
+                "schema": "9_col_legacy",
+                "data_range_cols": "A1:G",
+                "data_col_end": "G",
+                "formula_start_col": "H",
+                "formula_end_col": "I",
+            }
+
+        raise GoogleSheetsError(
+            f"Pre-write schema check failed for Closing tab '{tab_name}': unexpected headers {cols}."
+        )
+
+    def find_last_data_row(self, tab_name: str, col_range: str = "A1:G") -> int:
+        """
+        Find the last populated row in data columns of the destination tab.
+        Inspects A:G (or A:H) specifically, ignoring summary/pivot tables horizontally in K:Z.
+        """
+        data_rows = self.service.read_range(self.spreadsheet_id, f"{tab_name}!{col_range}")
         if not data_rows:
             return 1
 
@@ -804,12 +882,18 @@ class ClosingSheetSync:
         already_processed = match_count > 0
         return already_processed, match_count
 
-    def get_template_formulas(self, tab_name: str, template_row: int) -> Tuple[str, str]:
+    def get_template_formulas(
+        self,
+        tab_name: str,
+        template_row: int,
+        formula_start_col: str = "H",
+        formula_end_col: str = "I",
+    ) -> Tuple[str, str]:
         """
-        Read formula expressions from H and I at template_row.
-        Returns (formula_h, formula_i).
+        Read formula expressions from formula columns (H:I or I:J) at template_row.
+        Returns (formula_left, formula_right).
         """
-        range_hi = f"{tab_name}!H{template_row}:I{template_row}"
+        range_hi = f"{tab_name}!{formula_start_col}{template_row}:{formula_end_col}{template_row}"
         formulas = self.service.read_formulas(self.spreadsheet_id, range_hi)
         form_h = ""
         form_i = ""
@@ -838,6 +922,97 @@ class ClosingSheetSync:
         pattern = rf"(?<!\$)\b([A-Za-z]+){from_row}\b"
         adjusted = re.sub(pattern, rf"\g<1>{to_row}", formula)
         return adjusted
+
+    def append_cleaned_records(
+        self,
+        tab_name: str,
+        records: List[CleanedClosingRecord],
+        schema_info: Dict[str, Any],
+        last_existing_row: int,
+        is_mock_service: bool = False,
+    ) -> Tuple[int, int, str]:
+        """
+        Expand grid capacity, append cleaned closing records below last_existing_row,
+        extend template formulas (I:J or H:I), and verify read-back integrity.
+        Returns (append_start_row, append_end_row, formula_range).
+        """
+        from app.google_sheets.client import GoogleApiSheetsService
+
+        if getattr(self.service, "read_only", None) is True or (
+            isinstance(self.service, GoogleApiSheetsService)
+            and os.getenv("STRICT_READ_ONLY", "false").lower() in ("true", "1", "yes")
+        ):
+            raise GoogleSheetsError(
+                f"Cannot mutate Closing Report '{tab_name}': service is initialized in READ-ONLY mode."
+            )
+
+        if not records:
+            return last_existing_row + 1, last_existing_row, ""
+
+        append_start_row = last_existing_row + 1
+        append_end_row = append_start_row + len(records) - 1
+        f_start_col = schema_info["formula_start_col"]
+        f_end_col = schema_info["formula_end_col"]
+        data_col_end = schema_info["data_col_end"]
+        formula_range = f"{tab_name}!{f_start_col}{append_start_row}:{f_end_col}{append_end_row}"
+
+        self.service.ensure_grid_capacity(self.spreadsheet_id, tab_name, append_end_row)
+
+        data_range = f"{tab_name}!A{append_start_row}:{data_col_end}{append_end_row}"
+        logger.info(f"Writing {len(records)} rows to {data_range}...")
+        if schema_info["schema"] == "10_col_passbook":
+            data_values = [r.to_row_values_with_passbook() for r in records]
+        else:
+            data_values = [r.to_row_values() for r in records]
+        self.service.update_range(self.spreadsheet_id, data_range, data_values)
+
+        form_h, form_i = self.get_template_formulas(
+            tab_name,
+            last_existing_row,
+            formula_start_col=f_start_col,
+            formula_end_col=f_end_col,
+        )
+        if not form_h or not form_h.startswith("=") or not form_i or not form_i.startswith("="):
+            if not is_mock_service:
+                raise GoogleSheetsError(
+                    f"Pre-write formula check failed: template row {last_existing_row} in '{tab_name}' "
+                    f"does not have valid {f_start_col}:{f_end_col} formulas (got {form_h!r}, {form_i!r})."
+                )
+            if not form_h:
+                form_h = f'=IF(C{append_start_row}="","",VLOOKUP(C{append_start_row},\'Working Sheet SS\'!A:D,4,FALSE))'
+            if not form_i:
+                form_i = f'=IF(C{append_start_row}="","",VLOOKUP(C{append_start_row},\'Working Sheet SV\'!A:D,4,FALSE))'
+
+        hi_values = [
+            [
+                self.adjust_formula_row_reference(form_h, last_existing_row, r_num),
+                self.adjust_formula_row_reference(form_i, last_existing_row, r_num),
+            ]
+            for r_num in range(append_start_row, append_end_row + 1)
+        ]
+        self.service.update_range(self.spreadsheet_id, formula_range, hi_values)
+        logger.info(f"Extended {f_start_col}:{f_end_col} formulas to {formula_range}.")
+
+        if not is_mock_service:
+            read_back = self.service.read_range(
+                self.spreadsheet_id,
+                f"{tab_name}!A{append_start_row}:{f_end_col}{append_end_row}",
+            )
+            if len(read_back) != len(records):
+                raise GoogleSheetsError(
+                    f"Post-write verification failed on '{tab_name}': expected {len(records)} "
+                    f"rows, read back {len(read_back)}."
+                )
+            read_forms = self.service.read_formulas(self.spreadsheet_id, formula_range)
+            if len(read_forms) != len(records) or any(
+                len(r) < 2 or not str(r[0]).startswith("=") or not str(r[1]).startswith("=")
+                for r in read_forms
+            ):
+                raise GoogleSheetsError(
+                    f"Post-write formula verification failed on '{formula_range}'."
+                )
+
+        return append_start_row, append_end_row, formula_range
 
     def read_summary_and_pivot_values(
         self, tab_name: str
@@ -1112,17 +1287,45 @@ class ClosingReportProcessor:
         if clean_result.cleaned_row_count == 0:
             raise DataValidationError(f"No valid records remained after cleaning for {target_date}.")
 
-        # Step 5: Check destination & Idempotency
-        try:
-            already_processed, match_count = self.sheets_sync.check_idempotency(tab_name, target_date)
-            last_existing_row = self.sheets_sync.find_last_data_row(tab_name)
-        except Exception as e:
-            logger.warning(f"Could not inspect live sheet ({e}). Assuming non-empty base for calculation.")
-            already_processed = False
-            match_count = 0
-            last_existing_row = 100
-
         is_mock_service = mock or isinstance(self.sheets_sync.service, MockGoogleSheetsService)
+
+        if not dry_run:
+            from app.google_sheets.client import GoogleApiSheetsService
+            if getattr(self.sheets_sync.service, "read_only", None) is True or (isinstance(self.sheets_sync.service, GoogleApiSheetsService) and os.getenv("STRICT_READ_ONLY", "false").lower() in ("true", "1", "yes")):
+                raise GoogleSheetsError(f"Cannot mutate Closing Report '{tab_name}': service is initialized in READ-ONLY mode.")
+
+        # Step 5: Check destination schema, idempotency & last populated row
+        legacy_schema = {
+            "schema": "9_col_legacy",
+            "data_range_cols": "A1:G",
+            "data_col_end": "G",
+            "formula_start_col": "H",
+            "formula_end_col": "I",
+        }
+        if is_mock_service or dry_run:
+            try:
+                schema_info = self.sheets_sync.detect_sheet_schema(tab_name)
+            except Exception:
+                schema_info = legacy_schema
+            try:
+                already_processed, match_count = self.sheets_sync.check_idempotency(tab_name, target_date)
+                if schema_info["schema"] == "10_col_passbook":
+                    last_existing_row = self.sheets_sync.find_last_data_row(tab_name, col_range=schema_info["data_range_cols"])
+                else:
+                    last_existing_row = self.sheets_sync.find_last_data_row(tab_name)
+            except Exception as e:
+                logger.warning(f"Could not inspect live sheet ({e}). Assuming non-empty base for calculation.")
+                already_processed = False
+                match_count = 0
+                last_existing_row = 100
+        else:
+            schema_info = self.sheets_sync.detect_sheet_schema(tab_name)
+            already_processed, match_count = self.sheets_sync.check_idempotency(tab_name, target_date)
+            last_existing_row = (
+                self.sheets_sync.find_last_data_row(tab_name, col_range=schema_info["data_range_cols"])
+                if schema_info["schema"] == "10_col_passbook"
+                else self.sheets_sync.find_last_data_row(tab_name)
+            )
 
         if already_processed and not force:
             logger.warning(
@@ -1171,7 +1374,10 @@ class ClosingReportProcessor:
         # Matching manual workflow: insert 1 row below last existing data row (no assumed blank row)
         append_start_row = last_existing_row + 1
         append_end_row = append_start_row + clean_result.cleaned_row_count - 1
-        formula_range = f"{tab_name}!H{append_start_row}:I{append_end_row}"
+        f_start_col = schema_info["formula_start_col"]
+        f_end_col = schema_info["formula_end_col"]
+        data_col_end = schema_info["data_col_end"]
+        formula_range = f"{tab_name}!{f_start_col}{append_start_row}:{f_end_col}{append_end_row}"
 
         # Step 7: Summary and Pivot table validation
         try:
@@ -1219,39 +1425,13 @@ class ClosingReportProcessor:
 
         # Step 8: Apply Google Sheets updates if NOT dry-run
         if not dry_run:
-            from app.google_sheets.client import GoogleApiSheetsService
-            if getattr(self.sheets_sync.service, "read_only", None) is True or (isinstance(self.sheets_sync.service, GoogleApiSheetsService) and os.getenv("STRICT_READ_ONLY", "false").lower() in ("true", "1", "yes")):
-                from app.core.exceptions import GoogleSheetsError
-                raise GoogleSheetsError(f"Cannot mutate Closing Report '{tab_name}': service is initialized in READ-ONLY mode.")
-            logger.info(f"Writing {clean_result.cleaned_row_count} rows to {tab_name}!A{append_start_row}:G{append_end_row}...")
-            # Prepare A:G values
-            data_values = [r.to_row_values() for r in clean_result.records]
-            self.sheets_sync.service.update_range(
-                self.sheets_sync.spreadsheet_id,
-                f"{tab_name}!A{append_start_row}:G{append_end_row}",
-                data_values,
+            self.sheets_sync.append_cleaned_records(
+                tab_name=tab_name,
+                records=clean_result.records,
+                schema_info=schema_info,
+                last_existing_row=last_existing_row,
+                is_mock_service=is_mock_service,
             )
-
-            # Get template formulas from last_existing_row
-            form_h, form_i = self.sheets_sync.get_template_formulas(tab_name, last_existing_row)
-            if not form_h:
-                form_h = f'=IF(C{append_start_row}="","",VLOOKUP(C{append_start_row},\'Working Sheet SS\'!A:D,4,FALSE))'
-            if not form_i:
-                form_i = f'=IF(C{append_start_row}="","",VLOOKUP(C{append_start_row},\'Working Sheet SV\'!A:D,4,FALSE))'
-
-            # Build H:I formula rows
-            hi_values = []
-            for r_num in range(append_start_row, append_end_row + 1):
-                adj_h = self.sheets_sync.adjust_formula_row_reference(form_h, last_existing_row, r_num)
-                adj_i = self.sheets_sync.adjust_formula_row_reference(form_i, last_existing_row, r_num)
-                hi_values.append([adj_h, adj_i])
-
-            self.sheets_sync.service.update_range(
-                self.sheets_sync.spreadsheet_id,
-                formula_range,
-                hi_values,
-            )
-            logger.info(f"Extended H:I formulas to {formula_range}.")
 
         return ClosingSyncResult(
             report_date=target_date,

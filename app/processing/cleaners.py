@@ -4,7 +4,11 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 import logging
 from typing import Any, Dict, List, Optional, Tuple
-import pandas as pd
+
+try:
+    import pandas as pd
+except (ImportError, AttributeError):
+    pd = None  # Resilient fallback if pandas C-extensions are blocked by AppControl policy
 
 from app.core.config import ReportItemConfig
 from app.core.exceptions import TransformationError
@@ -266,13 +270,15 @@ class SchemeReportCleaner:
         result = self.clean_and_validate(raw_data)
         return result.records
 
-    def clean_dataframe(self, df: pd.DataFrame, is_csv_with_preamble: bool = False) -> pd.DataFrame:
+    def clean_dataframe(self, df: Any, is_csv_with_preamble: bool = False) -> Any:
         """
         Clean pandas DataFrame representation of the report.
 
         Handles the 3 preamble rows if parsing from raw CSV.
         Selects and orders exactly the 11 required columns by header name.
         """
+        if pd is None:
+            raise RuntimeError("pandas is required for clean_dataframe but is not available in this environment.")
         if is_csv_with_preamble and len(df) > self.config.preamble_rows:
             df.columns = df.iloc[self.config.preamble_rows - 1]
             df = df.iloc[self.config.preamble_rows:].reset_index(drop=True)

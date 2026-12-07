@@ -1,0 +1,411 @@
+{
+  "deliveries": [
+    {
+      "report_date": "2026-10-26",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_6",
+      "attachments": [
+        "New_Enrollment_Report_2026-10-26.png"
+      ],
+      "timestamp": "2026-10-27T16:46:24.501237"
+    },
+    {
+      "report_date": "2026-10-26",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_7",
+      "attachments": [
+        "Scheme_Rejoining_Report_2026-10-26.png"
+      ],
+      "timestamp": "2026-10-27T16:46:26.601695"
+    },
+    {
+      "report_date": "2026-10-26",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_8",
+      "attachments": [
+        "New_Enrollment_Report_2026-10-26.png"
+      ],
+      "timestamp": "2026-10-27T17:53:17.460625"
+    },
+    {
+      "report_date": "2026-10-26",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_9",
+      "attachments": [
+        "Scheme_Rejoining_Report_2026-10-26.png"
+      ],
+      "timestamp": "2026-10-27T17:53:18.606533"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_12",
+      "attachments": [
+        "New_Enrollment_Report_2026-10-29.png"
+      ],
+      "timestamp": "2026-10-30T10:49:52.643173"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_13",
+      "attachments": [
+        "Scheme_Rejoining_Report_2026-10-29.png"
+      ],
+      "timestamp": "2026-10-30T10:49:54.356319"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_14",
+      "attachments": [
+        "Scheme_Rejoining_Report_2026-10-29.png"
+      ],
+      "timestamp": "2026-10-30T10:52:20.133118"
+    },
+    {
+      "report_date": "2026-10-28",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_15",
+      "attachments": [
+        "enrollment_report_20261028.png"
+      ],
+      "timestamp": "2026-10-30T11:45:26.826955"
+    },
+    {
+      "report_date": "2026-10-28",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_16",
+      "attachments": [
+        "closing_rejoining_report_20261028.png"
+      ],
+      "timestamp": "2026-10-30T11:45:29.023576"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_17",
+      "attachments": [
+        "enrollment_report_20261029.png"
+      ],
+      "timestamp": "2026-10-30T12:28:58.639586"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_18",
+      "attachments": [
+        "closing_rejoining_report_20261029.png"
+      ],
+      "timestamp": "2026-10-30T12:29:00.399992"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_19",
+      "attachments": [
+        "enrollment_report_20261029.png"
+      ],
+      "timestamp": "2026-10-30T17:42:21.526911"
+    },
+    {
+      "report_date": "2026-10-29",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_20",
+      "attachments": [
+        "closing_rejoining_report_20261029.png"
+      ],
+      "timestamp": "2026-10-30T17:42:23.413307"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_21",
+      "attachments": [
+        "enrollment_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T10:40:34.081636"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_22",
+      "attachments": [
+        "closing_rejoining_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T10:40:35.946614"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_23",
+      "attachments": [
+        "enrollment_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T11:55:40.406338"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_24",
+      "attachments": [
+        "enrollment_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T14:43:34.001425"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_42",
+      "attachments": [
+        "enrollment_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T16:04:47.043765"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_43",
+      "attachments": [
+        "closing_rejoining_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T16:04:49.403628"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_44",
+      "attachments": [
+        "enrollment_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T16:04:50.646361"
+    },
+    {
+      "report_date": "2026-10-30",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_45",
+      "attachments": [
+        "closing_rejoining_report_20261030.png"
+      ],
+      "timestamp": "2026-10-31T16:04:51.728235"
+    },
+    {
+      "report_date": "2026-11-05",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_50",
+      "attachments": [
+        "enrollment_report_20261105.png"
+      ],
+      "timestamp": "2026-11-06T15:20:25.672023"
+    },
+    {
+      "report_date": "2026-11-05",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_51",
+      "attachments": [
+        "closing_rejoining_report_20261105.png"
+      ],
+      "timestamp": "2026-11-06T15:20:30.990652"
+    },
+    {
+      "report_date": "2026-11-05",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_52",
+      "attachments": [
+        "enrollment_report_20261105.png"
+      ],
+      "timestamp": "2026-11-06T15:20:32.374810"
+    },
+    {
+      "report_date": "2026-11-05",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_53",
+      "attachments": [
+        "closing_rejoining_report_20261105.png"
+      ],
+      "timestamp": "2026-11-06T15:20:33.331698"
+    },
+    {
+      "report_date": "2026-11-09",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_56",
+      "attachments": [
+        "enrollment_report_20261109.png"
+      ],
+      "timestamp": "2026-11-10T13:44:37.278094"
+    },
+    {
+      "report_date": "2026-11-09",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_57",
+      "attachments": [
+        "closing_rejoining_report_20261109.png"
+      ],
+      "timestamp": "2026-11-10T13:44:39.046445"
+    },
+    {
+      "report_date": "2026-11-09",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_58",
+      "attachments": [
+        "enrollment_report_20261109.png"
+      ],
+      "timestamp": "2026-11-10T13:44:40.102461"
+    },
+    {
+      "report_date": "2026-11-09",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_59",
+      "attachments": [
+        "closing_rejoining_report_20261109.png"
+      ],
+      "timestamp": "2026-11-10T13:44:41.155588"
+    },
+    {
+      "report_date": "2026-11-10",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_60",
+      "attachments": [
+        "enrollment_report_20261110.png"
+      ],
+      "timestamp": "2026-11-11T11:31:50.792366"
+    },
+    {
+      "report_date": "2026-11-10",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_61",
+      "attachments": [
+        "closing_rejoining_report_20261110.png"
+      ],
+      "timestamp": "2026-11-11T11:31:52.671964"
+    },
+    {
+      "report_date": "2026-11-10",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_62",
+      "attachments": [
+        "enrollment_report_20261110.png"
+      ],
+      "timestamp": "2026-11-11T11:31:53.933938"
+    },
+    {
+      "report_date": "2026-11-10",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_63",
+      "attachments": [
+        "closing_rejoining_report_20261110.png"
+      ],
+      "timestamp": "2026-11-11T11:31:54.871260"
+    },
+    {
+      "report_date": "2026-11-11",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_64",
+      "attachments": [
+        "enrollment_report_20261111.png"
+      ],
+      "timestamp": "2026-11-12T11:00:43.923027"
+    },
+    {
+      "report_date": "2026-11-11",
+      "chat_id": "1688169109",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_65",
+      "attachments": [
+        "closing_rejoining_report_20261111.png"
+      ],
+      "timestamp": "2026-11-12T11:00:47.092805"
+    },
+    {
+      "report_date": "2026-11-11",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_66",
+      "attachments": [
+        "enrollment_report_20261111.png"
+      ],
+      "timestamp": "2026-11-12T11:00:48.389032"
+    },
+    {
+      "report_date": "2026-11-11",
+      "chat_id": "9132692037",
+      "channel": "Telegram",
+      "status": "SENT",
+      "message_id": "tg_67",
+      "attachments": [
+        "closing_rejoining_report_20261111.png"
+      ],
+      "timestamp": "2026-11-12T11:00:49.466900"
+    }
+  ]
+}

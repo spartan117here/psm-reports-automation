@@ -1,0 +1,37 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-24 11:00:02 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261124_110002.log
+================================================================================
+C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Lib\site-packages\requests\__init__.py:92: RequestsDependencyWarning: Unable to find acceptable character detection dependency (chardet or charset_normalizer).
+  warnings.warn(
+Traceback (most recent call last):
+  File "c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py", line 42, in <module>
+    from app.core.config import load_config
+  File "C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\app\core\config.py", line 8, in <module>
+    from pydantic import BaseModel, Field
+  File "C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Lib\site-packages\pydantic\__init__.py", line 5, in <module>
+    from ._migration import getattr_migration
+  File "C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Lib\site-packages\pydantic\_migration.py", line 5, in <module>
+    from pydantic.warnings import PydanticDeprecatedSince20
+  File "C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Lib\site-packages\pydantic\warnings.py", line 5, in <module>
+    from .version import version_short
+  File "C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Lib\site-packages\pydantic\version.py", line 7, in <module>
+    from pydantic_core import __version__ as __pydantic_core_version__
+  File "C:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Lib\site-packages\pydantic_core\__init__.py", line 8, in <module>
+    from ._pydantic_core import (
+    ...<21 lines>...
+    )
+ImportError: DLL load failed while importing _pydantic_core: An Application Control policy has blocked this file.
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-24 11:00:04 +05:30
+Exit Code:       1
+Status:          FAILED
+================================================================================

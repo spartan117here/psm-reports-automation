@@ -40,8 +40,9 @@ from app.core.exceptions import (
     DataValidationError,
     GoogleSheetsError,
 )
-from app.google_sheets.client import GoogleSheetsService
+from app.google_sheets.client import GoogleSheetsService, MockGoogleSheetsService
 from app.google_sheets.reconciliation import derive_monthly_tab_name, normalize_amount
+from app.processing.location import canonicalize_showroom_identity
 
 try:
     from zoneinfo import ZoneInfo
@@ -82,6 +83,8 @@ ALL_SHOWROOM_BRANCHES: List[str] = [
     "KANCHEEPURAM",
     "NAGERCOIL",
 ]
+
+ALL_DIGI_BRANCH_ORDER_11: List[str] = ALL_SHOWROOM_BRANCHES + ["ECOMMERCE"]
 
 # Physical showroom branches in current destination layout
 SHOWROOM_BRANCHES: List[str] = [b for b in DIGI_BRANCH_ORDER if b != "ECOMMERCE"]
@@ -125,10 +128,15 @@ BRANCH_NAME_ALIASES: Dict[str, str] = {
     "POONAMALLEE": "POONAMALLEE",
     "PNM": "POONAMALLEE",
     "PADI": "PADI",
+    "PAD": "PADI",
     "KANCHEEPURAM": "KANCHEEPURAM",
     "KANCHI": "KANCHEEPURAM",
+    "KPM": "KANCHEEPURAM",
     "NAGERCOIL": "NAGERCOIL",
+    "NAGARKOVIL": "NAGERCOIL",
     "NGL": "NAGERCOIL",
+    "TVC": "TRIVANDRUM",
+    "TRI": "TRICHY",
     "ECOMMERCE": "ECOMMERCE",
     "E-COMMERCE": "ECOMMERCE",
     "ECOMM": "ECOMMERCE",
@@ -695,6 +703,46 @@ def parse_integer_count(val: Any, branch_name: str, scheme: str) -> int:
         ) from e
 
 
+class DigiReadinessResult(tuple):
+    """
+    Structured result for DigiGold and DigiSilver readiness verification.
+
+    Subclasses tuple for 100% backwards compatibility:
+      is_ready, count_for_target_date, max_dt, data_rows = result
+    while providing rich named attributes:
+      result.is_ready, result.is_gold_ready, result.is_silver_ready,
+      result.gold_count, result.silver_count, result.status_reason
+    """
+
+    def __new__(
+        cls,
+        is_ready: bool,
+        count_for_report_date: int,
+        max_schdate: Optional[date],
+        raw_data_rows: List[List[Any]],
+        is_gold_ready: bool = False,
+        is_silver_ready: bool = False,
+        gold_count: int = 0,
+        silver_count: int = 0,
+        max_gold_date: Optional[date] = None,
+        max_silver_date: Optional[date] = None,
+        status_reason: str = "",
+    ):
+        obj = super().__new__(cls, (is_ready, count_for_report_date, max_schdate, raw_data_rows))
+        obj.is_ready = is_ready
+        obj.count_for_report_date = count_for_report_date
+        obj.max_schdate = max_schdate
+        obj.raw_data_rows = raw_data_rows
+        obj.is_gold_ready = is_gold_ready
+        obj.is_silver_ready = is_silver_ready
+        obj.gold_count = gold_count
+        obj.silver_count = silver_count
+        obj.max_gold_date = max_gold_date
+        obj.max_silver_date = max_silver_date
+        obj.status_reason = status_reason
+        return obj
+
+
 class DigiSourceReader:
     """
     Read-only source extractor for DigiGold and DigiSilver data.
@@ -772,26 +820,39 @@ class DigiSourceReader:
 
     def check_readiness_and_fetch(
         self, report_date: date, raw_tab: str
-    ) -> Tuple[bool, int, Optional[date], List[List[Any]]]:
+    ) -> DigiReadinessResult:
         """
-        Check if DigiGold/DigiSilver raw data for report_date is uploaded and ready.
-        Reuses fetched rows directly to eliminate duplicate network calls.
+        Check if DigiGold AND DigiSilver raw data for report_date are uploaded and ready.
+        Strictly requires BOTH DigiGold and DigiSilver feeds to reach the target report_date.
+        Never substitutes previous-day data as current.
 
         Returns:
-            Tuple of (is_ready, count_for_report_date, max_schdate, raw_data_rows)
+            DigiReadinessResult (subclasses 4-tuple: is_ready, count_for_target_date, max_dt, data_rows)
+            with rich attributes: is_gold_ready, is_silver_ready, gold_count, silver_count, status_reason.
         """
         logger.info(f"Checking upload readiness in Digi raw tab '{raw_tab}' for {report_date}...")
         raw_rows = self.sheets_service.read_range(
             self.spreadsheet_id, f"{raw_tab}!A1:R"
         )
         if not raw_rows or len(raw_rows) < 2:
-            return False, 0, None, []
+            return DigiReadinessResult(
+                is_ready=False,
+                count_for_report_date=0,
+                max_schdate=None,
+                raw_data_rows=[],
+                status_reason=f"Empty or missing raw sheet '{raw_tab}'",
+            )
 
         headers = [str(c).strip().upper() for c in raw_rows[0]]
         schdate_col_idx = headers.index("SCHDATE") if "SCHDATE" in headers else 5
+        scheme_col_idx = headers.index("SCHEME") if "SCHEME" in headers else 9
 
         count_target = 0
+        gold_count = 0
+        silver_count = 0
         max_dt: Optional[date] = None
+        max_gold_dt: Optional[date] = None
+        max_silver_dt: Optional[date] = None
 
         for row in raw_rows[1:]:
             if len(row) > schdate_col_idx and row[schdate_col_idx]:
@@ -799,12 +860,58 @@ class DigiSourceReader:
                 if d:
                     if max_dt is None or d > max_dt:
                         max_dt = d
-                    if d == report_date:
+
+                    raw_scheme = str(row[scheme_col_idx] if len(row) > scheme_col_idx else "").strip().upper()
+                    is_gold = "GOLD" in raw_scheme
+                    is_silver = "SILVER" in raw_scheme
+
+                    if is_gold:
+                        if max_gold_dt is None or d > max_gold_dt:
+                            max_gold_dt = d
+                        if d == report_date:
+                            gold_count += 1
+                            count_target += 1
+                    elif is_silver:
+                        if max_silver_dt is None or d > max_silver_dt:
+                            max_silver_dt = d
+                        if d == report_date:
+                            silver_count += 1
+                            count_target += 1
+                    elif d == report_date:
                         count_target += 1
 
-        is_ready = (count_target > 0) and (max_dt is not None and max_dt >= report_date)
+        is_gold_ready = (gold_count > 0) and (max_gold_dt is not None and max_gold_dt >= report_date)
+        is_silver_ready = (silver_count > 0) and (max_silver_dt is not None and max_silver_dt >= report_date)
+        is_ready = is_gold_ready and is_silver_ready
+
+        reasons = []
+        if not is_gold_ready:
+            if gold_count == 0 and (max_gold_dt is None or max_gold_dt < report_date):
+                reasons.append(f"DigiGold stale (latest: {max_gold_dt})")
+            else:
+                reasons.append(f"DigiGold missing records for {report_date}")
+        if not is_silver_ready:
+            if silver_count == 0 and (max_silver_dt is None or max_silver_dt < report_date):
+                reasons.append(f"DigiSilver stale (latest: {max_silver_dt})")
+            else:
+                reasons.append(f"DigiSilver missing records for {report_date}")
+
+        status_reason = "; ".join(reasons) if reasons else "Ready"
         data_rows = raw_rows[1:] if len(raw_rows) > 1 else []
-        return is_ready, count_target, max_dt, data_rows
+
+        return DigiReadinessResult(
+            is_ready=is_ready,
+            count_for_report_date=count_target,
+            max_schdate=max_dt,
+            raw_data_rows=data_rows,
+            is_gold_ready=is_gold_ready,
+            is_silver_ready=is_silver_ready,
+            gold_count=gold_count,
+            silver_count=silver_count,
+            max_gold_date=max_gold_dt,
+            max_silver_date=max_silver_dt,
+            status_reason=status_reason,
+        )
 
     def extract_pivot_data(self, pivot_tab: str) -> DigiPivotExtraction:
         """
@@ -938,27 +1045,17 @@ class DigiSourceReader:
         if not raw_rows:
             raise DigiDataUnavailableError(f"Raw sheet '{raw_tab}' in Digi workbook is empty.")
 
-        showroom_map = {
-            "NELLAI": "TVL",
-            "CHROMEPET": "CPT",
-            "TRIVANDRUM": "TVM",
-            "TRICHY": "TPJ",
-            "COIMBATORE": "CBE",
-            "SALEM": "SLM",
-            "POONAMALLEE": "PNM",
-            "PADI": "PADI",
-            "KANCHEEPURAM": "KANCHI",
-            "NAGERCOIL": "NGL",
-        }
-
         gold_counts = defaultdict(int)
         silver_counts = defaultdict(int)
+        seen_digi_keys: Set[Tuple[str, str, str, str, str]] = set()
+        digi_dups = 0
 
         for r in raw_rows:
             if len(r) < 10:
                 continue
 
-            costname = str(r[0] if len(r) > 0 else "").strip().upper()
+            client_id = str(r[1] if len(r) > 1 else "").strip()
+            msno = str(r[3] if len(r) > 3 else "").strip()
             dt = parse_schdate(r[5] if len(r) > 5 else "")
             scheme = str(r[9] if len(r) > 9 else "").strip().upper()
             branch = str(r[17] if len(r) > 17 else "").strip().upper()
@@ -971,12 +1068,28 @@ class DigiSourceReader:
             if not (is_gold or is_silver):
                 continue
 
-            target_counts = gold_counts if is_gold else silver_counts
-
-            if branch in showroom_map:
-                target_counts[showroom_map[branch]] += 1
+            ident = canonicalize_showroom_identity(branch)
+            if ident.is_known_branch:
+                canonical_branch = ident.canonical_branch
             elif branch in ("#N/A", "", "CORPORATE OFFICE"):
-                target_counts["ONLINE"] += 1
+                canonical_branch = "ONLINE"
+            else:
+                # Non-showroom retail verticals (e.g. POTHYS TRADITIONAL, BOUTIQUE) excluded per Digi rules
+                continue
+
+            scheme_kind = "DG" if is_gold else "DS"
+            if msno or client_id:
+                dedup_key = (msno, client_id, dt.isoformat(), canonical_branch, scheme_kind)
+                if dedup_key in seen_digi_keys:
+                    digi_dups += 1
+                    continue
+                seen_digi_keys.add(dedup_key)
+
+            target_counts = gold_counts if is_gold else silver_counts
+            target_counts[canonical_branch] += 1
+
+        if digi_dups:
+            logger.warning(f"Suppressed {digi_dups} duplicate Digi records in '{raw_tab}' for {report_date}.")
 
         return dict(gold_counts), dict(silver_counts)
 
@@ -1045,6 +1158,146 @@ class DigiSourceReader:
             pivot_date_header=pivot_data.pivot_date_header,
         )
 
+    def verify_historical_date_coverage(
+        self,
+        raw_tab: str,
+        expected_dates: List[date],
+        raw_rows: Optional[List[List[Any]]] = None,
+        cache_dir: Optional[Path] = None,
+    ) -> Dict[str, Any]:
+        """Verify per-date coverage across expected_dates separately for DigiGold and DigiSilver.
+
+        Because the Digi raw tab (e.g. 'DEC') stores cumulative month-to-date transactions,
+        this recovers/verifies every missed day within the month as soon as upstream reaches
+        the latest target reporting date, treating legitimate 0-count days as
+        VERIFIED_ZERO_RECORDS and flagging days beyond max_gold_date/max_silver_date.
+        """
+        from app.processing.rejoining import DateVerificationStatus
+
+        if raw_rows is None:
+            raw_rows = self.sheets_service.read_range(self.spreadsheet_id, f"{raw_tab}!A2:R") or []
+
+        gold_by_date: Dict[date, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        silver_by_date: Dict[date, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        seen_keys: Set[Tuple[str, str, str, str, str]] = set()
+        max_gold_dt: Optional[date] = None
+        max_silver_dt: Optional[date] = None
+
+        for r in raw_rows:
+            if len(r) < 10:
+                continue
+            client_id = str(r[1] if len(r) > 1 else "").strip()
+            msno = str(r[3] if len(r) > 3 else "").strip()
+            dt = parse_schdate(r[5] if len(r) > 5 else "")
+            scheme = str(r[9] if len(r) > 9 else "").strip().upper()
+            branch = str(r[17] if len(r) > 17 else "").strip().upper()
+            if not dt:
+                continue
+
+            is_gold = "GOLD" in scheme
+            is_silver = "SILVER" in scheme
+            if not (is_gold or is_silver):
+                continue
+
+            if is_gold and (max_gold_dt is None or dt > max_gold_dt):
+                max_gold_dt = dt
+            if is_silver and (max_silver_dt is None or dt > max_silver_dt):
+                max_silver_dt = dt
+
+            ident = canonicalize_showroom_identity(branch)
+            if ident.is_known_branch:
+                canonical_branch = ident.canonical_branch
+            elif branch in ("#N/A", "", "CORPORATE OFFICE"):
+                canonical_branch = "ONLINE"
+            else:
+                continue
+
+            scheme_kind = "DG" if is_gold else "DS"
+            if msno or client_id:
+                dedup_key = (msno, client_id, dt.isoformat(), canonical_branch, scheme_kind)
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+
+            if is_gold:
+                gold_by_date[dt][canonical_branch] += 1
+            else:
+                silver_by_date[dt][canonical_branch] += 1
+
+        dg_statuses: Dict[date, DateVerificationStatus] = {}
+        ds_statuses: Dict[date, DateVerificationStatus] = {}
+        dg_daily_totals: Dict[date, int] = {}
+        ds_daily_totals: Dict[date, int] = {}
+
+        for d in sorted(expected_dates):
+            g_counts = dict(gold_by_date.get(d, {}))
+            s_counts = dict(silver_by_date.get(d, {}))
+            g_tot = sum(g_counts.values())
+            s_tot = sum(s_counts.values())
+            dg_daily_totals[d] = g_tot
+            ds_daily_totals[d] = s_tot
+
+            if max_gold_dt is None or d > max_gold_dt:
+                dg_statuses[d] = DateVerificationStatus(
+                    date=d,
+                    status="FAILED_UNVERIFIED",
+                    record_count=g_tot,
+                    error_message=f"DigiGold latest date ({max_gold_dt}) precedes {d.isoformat()}",
+                    source="DIGI_SHEET",
+                )
+            else:
+                dg_statuses[d] = DateVerificationStatus(
+                    date=d,
+                    status="FETCHED_WITH_RECORDS" if g_tot > 0 else "VERIFIED_ZERO_RECORDS",
+                    record_count=g_tot,
+                    source="DIGI_SHEET",
+                )
+
+            if max_silver_dt is None or d > max_silver_dt:
+                ds_statuses[d] = DateVerificationStatus(
+                    date=d,
+                    status="FAILED_UNVERIFIED",
+                    record_count=s_tot,
+                    error_message=f"DigiSilver latest date ({max_silver_dt}) precedes {d.isoformat()}",
+                    source="DIGI_SHEET",
+                )
+            else:
+                ds_statuses[d] = DateVerificationStatus(
+                    date=d,
+                    status="FETCHED_WITH_RECORDS" if s_tot > 0 else "VERIFIED_ZERO_RECORDS",
+                    record_count=s_tot,
+                    source="DIGI_SHEET",
+                )
+
+            if cache_dir:
+                day_dir = Path(cache_dir) / str(d.year) / f"{d.month:02d}" / f"{d.day:02d}"
+                day_dir.mkdir(parents=True, exist_ok=True)
+                for prefix, counts, tot, st in (
+                    ("dg", g_counts, g_tot, dg_statuses[d]),
+                    ("ds", s_counts, s_tot, ds_statuses[d]),
+                ):
+                    if st.status != "FAILED_UNVERIFIED":
+                        c_path = day_dir / f"{prefix}_{d.day:02d}_data.json"
+                        payload = {
+                            "date": d.isoformat(),
+                            "raw_tab": raw_tab,
+                            "status": st.status,
+                            "total_count": tot,
+                            "branch_counts": counts,
+                        }
+                        tmp_p = c_path.with_name(f"{c_path.name}.tmp.{os.getpid()}")
+                        tmp_p.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+                        os.replace(str(tmp_p), str(c_path))
+
+        return {
+            "dg_statuses": dg_statuses,
+            "ds_statuses": ds_statuses,
+            "dg_daily_totals": dg_daily_totals,
+            "ds_daily_totals": ds_daily_totals,
+            "max_gold_date": max_gold_dt,
+            "max_silver_date": max_silver_dt,
+        }
+
     def validate_for_consolidation(self, report_date: date) -> DigiExtractionResult:
         """
         Execute strict Phase 2 validation: requires SCHDATE match, Pivot date header match,
@@ -1085,6 +1338,129 @@ class ConsolidateReportUpdater:
                 "Set GOOGLE_SHEET_NEW_ENROLLMENT_ID in .env or pass explicitly."
             )
 
+    @staticmethod
+    def _normalize_counts_map(values: Dict[str, int]) -> Dict[str, int]:
+        """Normalize branch count dictionary keys into canonical Digi branch names."""
+        normalized: Dict[str, int] = {}
+        for k, v in values.items():
+            canon = normalize_branch_name(k)
+            if canon:
+                normalized[canon] = normalized.get(canon, 0) + int(v)
+        return normalized
+
+    def _resolve_destination_layout(self, tab_name: str) -> Dict[str, Any]:
+        """
+        Inspect Table 2 (Achieved Count) in 'Consolidate Report - <Mon>' dynamically so
+        both 10-branch (Oct) and 11-branch (Dec+, including NGL rows 22..32) layouts are
+        targeted without ever overwriting header or pivot-linked cells.
+        """
+        start_scan_row = 18
+        scan_rows = self.sheets_service.read_range(
+            self.spreadsheet_id, f"{tab_name}!E{start_scan_row}:L38"
+        )
+
+        if not scan_rows:
+            if isinstance(self.sheets_service, MockGoogleSheetsService):
+                return {
+                    "branch_rows": [
+                        (DESTINATION_ROW_START + i, b)
+                        for i, b in enumerate(DIGI_BRANCH_ORDER)
+                    ],
+                    "data_range": DESTINATION_DATA_RANGE,
+                    "avg_range": DESTINATION_AVG_RANGE,
+                    "avg_start_row": DESTINATION_ROW_START,
+                    "avg_end_row": DESTINATION_AVG_ROW_END,
+                }
+            raise GoogleSheetsError(
+                f"Pre-write layout check failed: '{tab_name}!E{start_scan_row}:L38' returned empty."
+            )
+
+        digi_header_idx: Optional[int] = None
+        for idx, row in enumerate(scan_rows):
+            norm_cells = [str(c).strip().upper() if c is not None else "" for c in row]
+            if len(norm_cells) >= 6 and norm_cells[4] == "DIGIGOLD" and norm_cells[5] == "DIGISILVER":
+                digi_header_idx = idx
+                break
+
+        if digi_header_idx is None:
+            if isinstance(self.sheets_service, MockGoogleSheetsService):
+                return {
+                    "branch_rows": [
+                        (DESTINATION_ROW_START + i, b)
+                        for i, b in enumerate(DIGI_BRANCH_ORDER)
+                    ],
+                    "data_range": DESTINATION_DATA_RANGE,
+                    "avg_range": DESTINATION_AVG_RANGE,
+                    "avg_start_row": DESTINATION_ROW_START,
+                    "avg_end_row": DESTINATION_AVG_ROW_END,
+                }
+            raise GoogleSheetsError(
+                f"Pre-write layout check failed in '{tab_name}': could not locate 'DigiGold' (Col I) "
+                "and 'DigiSilver' (Col J) Table 2 headers in E18:L38."
+            )
+
+        # Verify 'AVG' header sits at Col L (relative index 7) on the header or preceding row
+        avg_header_ok = False
+        for check_idx in (digi_header_idx, digi_header_idx - 1):
+            if 0 <= check_idx < len(scan_rows):
+                cells = [str(c).strip().upper() if c is not None else "" for c in scan_rows[check_idx]]
+                if len(cells) >= 8 and cells[7] == "AVG" and "DG" in cells[6]:
+                    avg_header_ok = True
+                    break
+        if not avg_header_ok:
+            raise GoogleSheetsError(
+                f"Pre-write layout check failed in '{tab_name}': expected 'SS + SV + DG + DS' (Col K) "
+                "and 'AVG' (Col L) headers above DigiGold/DigiSilver rows."
+            )
+
+        branch_rows: List[Tuple[int, str]] = []
+        total_row_num: Optional[int] = None
+        valid_branches = set(DIGI_BRANCH_ORDER) | set(ALL_SHOWROOM_BRANCHES)
+
+        for idx in range(digi_header_idx + 1, len(scan_rows)):
+            row = scan_rows[idx]
+            sheet_row = start_scan_row + idx
+            col_e = str(row[0]).strip() if len(row) > 0 and row[0] is not None else ""
+            if not col_e:
+                if branch_rows:
+                    break
+                continue
+            upper_e = col_e.upper()
+            if upper_e == "TOTAL":
+                total_row_num = sheet_row
+                break
+            canon = normalize_branch_name(upper_e)
+            if canon not in valid_branches:
+                raise GoogleSheetsError(
+                    f"Pre-write layout check failed in '{tab_name}' row {sheet_row}: "
+                    f"unexpected branch label '{col_e}'."
+                )
+            branch_rows.append((sheet_row, canon))
+
+        if len(branch_rows) < 10 or total_row_num is None:
+            raise GoogleSheetsError(
+                f"Pre-write layout check failed in '{tab_name}': found {len(branch_rows)} branches "
+                f"and total_row={total_row_num}."
+            )
+
+        expected_contiguous = list(range(branch_rows[0][0], branch_rows[-1][0] + 1))
+        actual_rows = [r for r, _ in branch_rows]
+        if actual_rows != expected_contiguous or total_row_num != branch_rows[-1][0] + 1:
+            raise GoogleSheetsError(
+                f"Pre-write layout check failed in '{tab_name}': branch rows {actual_rows} "
+                f"or total row {total_row_num} are not contiguous."
+            )
+
+        first_row = branch_rows[0][0]
+        last_branch_row = branch_rows[-1][0]
+        return {
+            "branch_rows": branch_rows,
+            "data_range": f"I{first_row}:J{last_branch_row}",
+            "avg_range": f"L{first_row}:L{total_row_num}",
+            "avg_start_row": first_row,
+            "avg_end_row": total_row_num,
+        }
+
     def update_consolidate_report(
         self,
         extraction: DigiExtractionResult,
@@ -1104,20 +1480,36 @@ class ConsolidateReportUpdater:
             f"Preparing update for '{target_tab}' on {report_date} (divisor={divisor}, dry_run={dry_run})..."
         )
 
-        # 1. Prepare Data Payload (I20:J29)
-        # Order: NELLAI (20), CHROMEPET (21), TRIVANDRUM (22), TRICHY (23), COIMBATORE (24),
-        #        SALEM (25), POONAMALLEE (26), PADI (27), KANCHEEPURAM (28), ECOMMERCE (29)
-        data_rows: List[List[int]] = []
-        for branch in DIGI_BRANCH_ORDER:
-            g_val = extraction.gold_values[branch]
-            s_val = extraction.silver_values[branch]
-            data_rows.append([g_val, s_val])
+        # Fail closed BEFORE inspecting/writing layout if live execution is attempted under read-only mode
+        if not dry_run:
+            from app.google_sheets.client import GoogleApiSheetsService
+            if getattr(self.sheets_service, "read_only", None) is True or (isinstance(self.sheets_service, GoogleApiSheetsService) and os.getenv("STRICT_READ_ONLY", "false").lower() in ("true", "1", "yes")):
+                raise GoogleSheetsError(f"Cannot mutate Consolidate Report '{target_tab}': service is initialized in READ-ONLY mode.")
 
-        # 2. Prepare AVG Formulas (L20:L30) - day divisor update only
-        # =K20/d .. =K30/d  (column K itself is never written)
-        avg_rows: List[List[str]] = []
-        for r_num in range(DESTINATION_ROW_START, DESTINATION_AVG_ROW_END + 1):
-            avg_rows.append([f"=K{r_num}/{divisor}"])
+        layout = self._resolve_destination_layout(target_tab)
+        branch_rows: List[Tuple[int, str]] = layout["branch_rows"]
+        data_range_suffix: str = layout["data_range"]
+        avg_range_suffix: str = layout["avg_range"]
+        avg_start_row: int = layout["avg_start_row"]
+        avg_end_row: int = layout["avg_end_row"]
+
+        norm_gold = self._normalize_counts_map(extraction.gold_values)
+        norm_silver = self._normalize_counts_map(extraction.silver_values)
+
+        # 1. Prepare Data Payload for resolved branch rows (e.g. I20:J29 in Oct, I22:J32 in Dec)
+        data_rows: List[List[int]] = []
+        for row_num, branch in branch_rows:
+            if branch not in norm_gold or branch not in norm_silver:
+                raise DigiValidationError(
+                    f"Missing Digi counts for sheet branch '{branch}' (row {row_num}) in '{target_tab}'."
+                )
+            data_rows.append([norm_gold[branch], norm_silver[branch]])
+
+        # 2. Prepare AVG Formulas (e.g. L20:L30 in Oct, L22:L33 in Dec) - day divisor update only
+        # Column K itself is never written
+        avg_rows: List[List[str]] = [
+            [f"=K{r_num}/{divisor}"] for r_num in range(avg_start_row, avg_end_row + 1)
+        ]
 
         # 3. Prepare Title Payload (E3)
         title_rows = [[title_text]]
@@ -1128,38 +1520,32 @@ class ConsolidateReportUpdater:
                 report_date=report_date,
                 destination_spreadsheet_id=self.spreadsheet_id,
                 destination_tab=target_tab,
-                gold_values=extraction.gold_values,
-                silver_values=extraction.silver_values,
+                gold_values=norm_gold,
+                silver_values=norm_silver,
                 avg_divisor=divisor,
                 report_title=title_text,
-                cells_cleared=[f"{target_tab}!{DESTINATION_DATA_RANGE}"],
+                cells_cleared=[f"{target_tab}!{data_range_suffix}"],
                 cells_updated=[
-                    f"{target_tab}!{DESTINATION_DATA_RANGE}",
-                    f"{target_tab}!{DESTINATION_AVG_RANGE}",
+                    f"{target_tab}!{data_range_suffix}",
+                    f"{target_tab}!{avg_range_suffix}",
                     f"{target_tab}!{DESTINATION_TITLE_CELL}",
                 ],
                 verified=True,
                 dry_run=True,
             )
 
-        # Fail closed if live execution is attempted under read-only mode
-        from app.google_sheets.client import GoogleApiSheetsService
-        if getattr(self.sheets_service, "read_only", None) is True or (isinstance(self.sheets_service, GoogleApiSheetsService) and os.getenv("STRICT_READ_ONLY", "false").lower() in ("true", "1", "yes")):
-            from app.core.exceptions import GoogleSheetsError
-            raise GoogleSheetsError(f"Cannot mutate Consolidate Report '{target_tab}': service is initialized in READ-ONLY mode.")
-
         # STEP 6: DESTINATION UPDATE
-        # Clear only I20:J29
-        range_data = f"{target_tab}!{DESTINATION_DATA_RANGE}"
+        # Clear only Gold/Silver count cells
+        range_data = f"{target_tab}!{data_range_suffix}"
         logger.info(f"Clearing cell contents of {range_data}...")
         self.sheets_service.clear_range(self.spreadsheet_id, range_data)
 
-        # Write new values into I20:J29
+        # Write new values into Gold/Silver count cells
         logger.info(f"Writing {len(data_rows)} rows of Gold + Silver values to {range_data}...")
         self.sheets_service.update_range(self.spreadsheet_id, range_data, data_rows)
 
         # STEP 7: UPDATE AVG
-        range_avg = f"{target_tab}!{DESTINATION_AVG_RANGE}"
+        range_avg = f"{target_tab}!{avg_range_suffix}"
         logger.info(f"Updating AVG formulas with divisor /{divisor} to {range_avg}...")
         self.sheets_service.update_range(self.spreadsheet_id, range_avg, avg_rows)
 
@@ -1169,15 +1555,15 @@ class ConsolidateReportUpdater:
         self.sheets_service.update_range(self.spreadsheet_id, range_title, title_rows)
 
         # STEP 9: POST-WRITE VERIFICATION
-        self.verify_destination_state(target_tab, extraction, divisor, title_text)
+        self.verify_destination_state(target_tab, extraction, divisor, title_text, layout=layout)
 
         logger.info(f"Consolidate Report tab '{target_tab}' successfully updated and verified!")
         return DigiUpdateResult(
             report_date=report_date,
             destination_spreadsheet_id=self.spreadsheet_id,
             destination_tab=target_tab,
-            gold_values=extraction.gold_values,
-            silver_values=extraction.silver_values,
+            gold_values=norm_gold,
+            silver_values=norm_silver,
             avg_divisor=divisor,
             report_title=title_text,
             cells_cleared=[range_data],
@@ -1192,13 +1578,14 @@ class ConsolidateReportUpdater:
         extraction: DigiExtractionResult,
         divisor: int,
         expected_title: str,
+        layout: Optional[Dict[str, Any]] = None,
     ) -> None:
         """
         Verify the destination sheet post-write state.
 
         Checks:
-        1. I20:I29 exactly matches Gold source values.
-        2. J20:J29 exactly matches Silver source values.
+        1. DigiGold column exactly matches Gold source values.
+        2. DigiSilver column exactly matches Silver source values.
         3. Branch ordering is strictly preserved.
         4. Date title matches expected string.
         5. AVG formulas/divisor are correct.
@@ -1207,34 +1594,44 @@ class ConsolidateReportUpdater:
         """
         logger.info(f"Performing post-write verification on '{tab_name}'...")
 
-        # 1. Read back Data Range (I20:J29)
-        range_data = f"{tab_name}!{DESTINATION_DATA_RANGE}"
+        resolved_layout = layout or self._resolve_destination_layout(tab_name)
+        branch_rows: List[Tuple[int, str]] = resolved_layout["branch_rows"]
+        data_range_suffix: str = resolved_layout["data_range"]
+        avg_range_suffix: str = resolved_layout["avg_range"]
+        avg_start_row: int = resolved_layout["avg_start_row"]
+        avg_end_row: int = resolved_layout["avg_end_row"]
+
+        norm_gold = self._normalize_counts_map(extraction.gold_values)
+        norm_silver = self._normalize_counts_map(extraction.silver_values)
+
+        # 1. Read back Data Range
+        range_data = f"{tab_name}!{data_range_suffix}"
         read_data = self.sheets_service.read_range(self.spreadsheet_id, range_data)
-        if len(read_data) != len(DIGI_BRANCH_ORDER):
+        if len(read_data) != len(branch_rows):
             raise ConsolidateVerificationError(
-                f"Verification failed: Expected {len(DIGI_BRANCH_ORDER)} rows in {range_data}, got {len(read_data)}."
+                f"Verification failed: Expected {len(branch_rows)} rows in {range_data}, got {len(read_data)}."
             )
 
-        for i, branch in enumerate(DIGI_BRANCH_ORDER):
+        for i, (row_num, branch) in enumerate(branch_rows):
             row = read_data[i]
             if len(row) < 2:
                 raise ConsolidateVerificationError(
-                    f"Verification failed: Incomplete row at row {DESTINATION_ROW_START + i} ({branch}): {row}"
+                    f"Verification failed: Incomplete row at row {row_num} ({branch}): {row}"
                 )
             gold_val = int(normalize_amount(row[0]))
             silver_val = int(normalize_amount(row[1]))
 
-            expected_gold = extraction.gold_values[branch]
-            expected_silver = extraction.silver_values[branch]
+            expected_gold = norm_gold[branch]
+            expected_silver = norm_silver[branch]
 
             if gold_val != expected_gold:
                 raise ConsolidateVerificationError(
-                    f"Gold mismatch at row {DESTINATION_ROW_START + i} ({branch}): "
+                    f"Gold mismatch at row {row_num} ({branch}): "
                     f"wrote {expected_gold}, read back {gold_val}."
                 )
             if silver_val != expected_silver:
                 raise ConsolidateVerificationError(
-                    f"Silver mismatch at row {DESTINATION_ROW_START + i} ({branch}): "
+                    f"Silver mismatch at row {row_num} ({branch}): "
                     f"wrote {expected_silver}, read back {silver_val}."
                 )
 
@@ -1247,15 +1644,16 @@ class ConsolidateReportUpdater:
                 f"Title mismatch in {range_title}: expected '{expected_title}', read back '{actual_title}'."
             )
 
-        # 3. Read back AVG formulas (L20:L30)
-        range_avg = f"{tab_name}!{DESTINATION_AVG_RANGE}"
+        # 3. Read back AVG formulas
+        range_avg = f"{tab_name}!{avg_range_suffix}"
         read_formulas = self.sheets_service.read_formulas(self.spreadsheet_id, range_avg)
-        if len(read_formulas) != (DESTINATION_AVG_ROW_END - DESTINATION_ROW_START + 1):
+        expected_avg_count = avg_end_row - avg_start_row + 1
+        if len(read_formulas) != expected_avg_count:
             raise ConsolidateVerificationError(
-                f"AVG formula verification failed: Expected {DESTINATION_AVG_ROW_END - DESTINATION_ROW_START + 1} rows in {range_avg}, got {len(read_formulas)}."
+                f"AVG formula verification failed: Expected {expected_avg_count} rows in {range_avg}, got {len(read_formulas)}."
             )
 
-        for idx, r_num in enumerate(range(DESTINATION_ROW_START, DESTINATION_AVG_ROW_END + 1)):
+        for idx, r_num in enumerate(range(avg_start_row, avg_end_row + 1)):
             formula = str(read_formulas[idx][0]).strip() if read_formulas[idx] else ""
             expected_formula = f"=K{r_num}/{divisor}"
             # Normalize possible whitespace in formula e.g. '=K20 / 6'
@@ -1265,8 +1663,7 @@ class ConsolidateReportUpdater:
                     f"AVG formula mismatch at cell L{r_num}: expected '{expected_formula}', read back '{formula}'."
                 )
 
-        # 4. Check formula errors only in modified ranges (E3, I20:J29, L20:L30)
-        # Note: I30, J30, and K30 are NOT modified, calculated, or validated by Digi update logic.
+        # 4. Check formula errors only in modified ranges (E3, Gold/Silver cells, AVG cells)
         for r_name in [range_title, range_data, range_avg]:
             cells = self.sheets_service.read_range(self.spreadsheet_id, r_name)
             for r in cells:

@@ -189,6 +189,7 @@ class MappingsConfig(BaseModel):
     special_locations: Dict[str, str] = Field(default_factory=dict)
     location_naming: Dict[str, LocationNamingConfig] = Field(default_factory=dict)
     employee_registry_path: str = "config/employee_mapping.json"
+    allow_digital_fallback: bool = True
 
 
 class TargetsConfig(BaseModel):

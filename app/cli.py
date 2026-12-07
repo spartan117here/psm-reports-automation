@@ -17,7 +17,7 @@ from app.core.models import (
     RunStatus,
     ValidationSeverity,
 )
-from app.processing.cleaners import SchemeReportCleaner
+# Note: SchemeReportCleaner is lazily imported inside cleaning commands to avoid unnecessary pandas DLL dependencies
 from app.processing.location import LocationResolver
 from app.processing.transformers import RecordTransformer
 from app.repositories.filesystem import (
@@ -198,6 +198,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         )
         val_engine.create_report(run_id, [v_non_empty, v_headers])
 
+        from app.processing.cleaners import SchemeReportCleaner
         cleaner = SchemeReportCleaner(report_cfg)
         cleaning_result = cleaner.clean_and_validate(raw_payload.data, report_date=target_date)
         cleaned_records = cleaning_result.records
@@ -424,6 +425,23 @@ def cmd_run(args: argparse.Namespace) -> int:
             run_repo.save_run(run_meta)
             return 1
 
+        from app.google_sheets.backup import SheetBackupManager
+        from app.google_sheets.pipeline_sync import inspect_enrollment_tab_n2_formula
+
+        has_n2_formula = inspect_enrollment_tab_n2_formula(
+            sheets_service, spreadsheet_id, target_tab
+        )
+        if reconcile_res.new_record_count > 0:
+            SheetBackupManager(data_dir / "backups" / "sheets").create_tab_backup(
+                service=sheets_service,
+                spreadsheet_id=spreadsheet_id,
+                tab_name=target_tab,
+                report_date=target_date,
+                tag=f"{report_id}_pre_write",
+                value_range="A1:N",
+                formula_range="A1:N2",
+            )
+
         writer = SheetWriter(sheets_service)
         append_res = writer.append_new_records(
             spreadsheet_id=spreadsheet_id,
@@ -432,6 +450,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             records=enriched_records,
             dry_run=False,
             verify_after_write=True,
+            require_n2_formula=has_n2_formula,
+            format_dates_for_sheet=True,
         )
 
         print("\n" + "=" * 70)
@@ -467,7 +487,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         )
         run_repo.save_run(run_meta)
         return 0
-
+  
     except (AuthenticationError, InnervexConnectionError, InnervexResponseError) as e:
         logger.error(f"Innervex error: {e.message}")
         run_meta.status = RunStatus.FAILED
@@ -478,8 +498,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     except CriticalValidationError as e:
         logger.critical(f"Critical validation failure: {e.message}")
         run_meta.status = RunStatus.FAILED
-        run_meta.completed_at =  
-        .now()
+        run_meta.completed_at = datetime.now()
         run_meta.notes.append(f"Failed with CriticalValidationError: {e.message}")
         run_repo.save_run(run_meta)
         return 1
@@ -952,6 +971,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     if not cleaned_records:
         raw_payload = repo.get_raw_report(report_id, target_date)
         if raw_payload:
+            from app.processing.cleaners import SchemeReportCleaner
             cleaner = SchemeReportCleaner(report_cfg)
             res = cleaner.clean_and_validate(raw_payload.data, report_date=target_date)
             cleaned_records = res.records

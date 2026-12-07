@@ -1,0 +1,144 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-30 10:18:52 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261130_101852.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-11-29 (Derived previous reporting day: 2026-11-29 (Reference: 2026-11-30))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 29/11/2026
+================================================================================
+Target Report Date:  29/11/2026 (2026-11-29)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+Digi Retry Config:   Interval=300s, Cutoff=14:00 IST, MaxRetries=Until Cutoff
+================================================================================
+[Stage 1: Schedule Gate] Current IST: 10:19:05. Waiting 2454s until 11:00 AM IST...
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      270 records (freshly downloaded)
+  Innervex SV:      52 records (freshly downloaded)
+  Innervex Closing: 373 records (freshly downloaded)
+
+[Stage 3: Source Discovery] Discovering worksheets for 29/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Stage 4: Sheets Historical Data] Fetching historical baseline for November 2026...
+  Historical SS Rows (SS - Nov): 6,185
+  Historical SV Rows (SV - Nov): 1,561
+  Closing Snapshot (November - 2026): 7,273 rows (ID: snap_closing_20261129_20261130T110051_12bcf5b3)
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1124 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹7,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1125 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹3,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1105 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹2,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1115 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹2,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1111 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹1,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1112 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹3,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1107 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹3,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1102 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹10,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1092 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹15,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1093 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹25,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1094 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹4,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1095 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹15,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1110 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹5,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1116 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹1,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1117 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹3,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1118 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹1,500.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1120 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹3,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1121 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹10,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1122 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹10,000.00
+Normalized cross-source SS alias duplicate: MSNO=NGL27SCT/1123 (2026-11-29) existing='NAGERCOIL' [innervex_fresh] vs incoming='NAGARKOVIL' [sheet_fallback] -> canonical='NGL', amount=₹7,000.00
+Normalized cross-source SV alias duplicate: MSNO=NGL27SCT/1126 (2026-11-29) existing='NAGERCOIL SV' [innervex_fresh] vs incoming='NAGARKOVIL SV' [sheet_fallback] -> canonical='NGL', amount=₹223,055.00
+Normalized cross-source SV alias duplicate: MSNO=NGL27SCT/1100 (2026-11-29) existing='NAGERCOIL SV' [innervex_fresh] vs incoming='NAGARKOVIL SV' [sheet_fallback] -> canonical='NGL', amount=₹150,000.00
+Normalized cross-source SV alias duplicate: MSNO=NGL27SCT/1106 (2026-11-29) existing='NAGERCOIL SV' [innervex_fresh] vs incoming='NAGARKOVIL SV' [sheet_fallback] -> canonical='NGL', amount=₹150,000.00
+  [Enrollment SS Ingestion] Hist=5,915, Fresh=270, Fallback=0, Dups=270 (Alias=20, DupAmt=₹1,959,500.00), Excluded=0, Accepted=6,185
+  [Enrollment SV Ingestion] Hist=1,509, Fresh=52, Fallback=0, Dups=52 (Alias=3, DupAmt=₹15,561,818.00), Excluded=0, Accepted=1,561
+    [Alias Dedup] SS MSNO=NGL27SCT/1124 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹7,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1125 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹3,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1105 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹2,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1115 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹2,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1111 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹1,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1112 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹3,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1107 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹3,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1102 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹10,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1092 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹15,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1093 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹25,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1094 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹4,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1095 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹15,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1110 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹5,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1116 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹1,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1117 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹3,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1118 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹1,500.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1120 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹3,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1121 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹10,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1122 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹10,000.00)
+    [Alias Dedup] SS MSNO=NGL27SCT/1123 (2026-11-29): 'NAGERCOIL' [innervex_fresh] vs 'NAGARKOVIL' [sheet_fallback] -> NGL (₹7,000.00)
+    [Alias Dedup] SV MSNO=NGL27SCT/1126 (2026-11-29): 'NAGERCOIL SV' [innervex_fresh] vs 'NAGARKOVIL SV' [sheet_fallback] -> NGL (₹223,055.00)
+    [Alias Dedup] SV MSNO=NGL27SCT/1100 (2026-11-29): 'NAGERCOIL SV' [innervex_fresh] vs 'NAGARKOVIL SV' [sheet_fallback] -> NGL (₹150,000.00)
+    [Alias Dedup] SV MSNO=NGL27SCT/1106 (2026-11-29): 'NAGERCOIL SV' [innervex_fresh] vs 'NAGARKOVIL SV' [sheet_fallback] -> NGL (₹150,000.00)
+
+[Stage 6: Scheme Closing & Rejoining] Processing and delivering Closing Report...
+  [Date Gap Recovery] Detected 2 missing historical closing date(s): ['2026-11-27', '2026-11-28']
+    Date 2026-11-27: status=FETCHED_WITH_RECORDS, records=183 (INNERVEX_API)
+    Date 2026-11-28: status=FETCHED_WITH_RECORDS, records=244 (INNERVEX_API)
+  Total Innervex Closing rows: 800 (427 recovered + 373 target-day)
+  [Closing Audit] Sheet=7,273, Innervex=800, Dups=0 (Inter: 0), Excluded=0, Accepted=8,073
+  [PASS] Scheme Closing validations passed successfully.
+  [OK] Generated Closing Report Image: closing_rejoining_report_20261129.png (86,629 bytes)
+  Recipient 16****9109: Scheme Closing = SENT (tg_118)
+  Recipient 91****2037: Scheme Closing = SENT (tg_119)
+
+[Stage 7: New Enrollment] Checking prerequisites and processing Enrollment Report...
+
+[Digi Readiness Check] Verifying upstream upload in 'NOV' tab (Interval: 300s, Cutoff: 14:00 IST)...
+  [READY] DigiGold and DigiSilver confirmed ready at 11:01:37 IST: 1,204 records for 29/11/2026 (Gold=965, Silver=239, Latest=2026-11-29)
+  [OK] DigiGold Raw Counts:   E COMM=7,899, Total=21,582
+  [OK] DigiSilver Raw Counts: E COMM=1,689, Total=4,331
+  [PASS] New Enrollment validations passed successfully.
+  [OK] Generated Enrollment Report Image: enrollment_report_20261129.png (127,999 bytes)
+  Recipient 16****9109: New Enrollment = SENT (tg_120)
+  Recipient 91****2037: New Enrollment = SENT (tg_121)
+
+================================================================================
+TELEGRAM DELIVERY VERIFICATION REPORT
+================================================================================
+Recipient:      Barath (1688169109)
+  Photo 1 (Enrollment): SENT | Detail: tg_120
+  Photo 2 (Closing):    SENT | Detail: tg_118
+  Overall Status:       SUCCESS
+--------------------------------------------------------------------------------
+Recipient:      Marketing (9132692037)
+  Photo 1 (Enrollment): SENT | Detail: tg_121
+  Photo 2 (Closing):    SENT | Detail: tg_119
+  Overall Status:       SUCCESS
+--------------------------------------------------------------------------------
+
+================================================================================
+PERFORMANCE BENCHMARK EXECUTION SUMMARY
+================================================================================
+  1_schedule_timing_gate             : 2454.03s ( 96.0%)
+  2_innervex_download                :  43.81s (  1.7%)
+  3_monthly_source_discovery         :   4.97s (  0.2%)
+  4_sheets_historical_fetch          :   3.23s (  0.1%)
+  5_data_processing_and_dedup        :   0.39s (  0.0%)
+  6_closing_rejoining_execution      :  44.61s (  1.7%)
+  7_new_enrollment_execution         :   6.15s (  0.2%)
+--------------------------------------------------------------------------------
+  TOTAL EXECUTION TIME               : 2557.31s (42.62 minutes)
+  TARGET EXECUTION TIME              : 120 - 180s (2.0 - 3.0 minutes)
+  PERFORMANCE MARGIN                 : 1420.7% of allowable limit (-2377.3s buffer)
+================================================================================
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-30 11:01:43 +05:30
+Exit Code:       0
+Status:          SUCCESS
+================================================================================

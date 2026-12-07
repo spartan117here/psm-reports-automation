@@ -1,0 +1,40 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-19 11:40:12 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261119_114012.log
+================================================================================
+usage: run_independent_daily_pipeline.py [-h] [--date DATE] [--dry-run]
+                                         [--force-download] [--force-delivery]
+                                         [--skip-time-check]
+                                         [--retry-interval RETRY_INTERVAL]
+                                         [--max-retries MAX_RETRIES]
+                                         [--enrollment-only]
+
+Automated Independent Daily Reporting Pipeline
+
+options:
+  -h, --help            show this help message and exit
+  --date DATE           Target report date (YYYY-MM-DD). Defaults to today in
+                        IST.
+  --dry-run             Simulate Telegram delivery without external API calls.
+  --force-download      Force fresh download from Innervex.
+  --force-delivery      Bypass idempotency duplicate-delivery check.
+  --skip-time-check     Bypass the 11:00 AM IST schedule gate.
+  --retry-interval RETRY_INTERVAL
+                        Interval in seconds between Digi readiness checks.
+  --max-retries MAX_RETRIES
+                        Maximum attempts for Digi readiness check.
+  --enrollment-only     Regenerate and deliver ONLY the New Enrollment report
+                        (leave Closing Scheme untouched).
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-19 11:40:12 +05:30
+Exit Code:       0
+Status:          SUCCESS
+================================================================================

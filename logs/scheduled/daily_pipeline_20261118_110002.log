@@ -1,0 +1,63 @@
+﻿================================================================================
+WINDOWS TASK SCHEDULER: DAILY REPORTING PIPELINE
+Timestamp:   2026-11-18 11:00:02 +05:30
+User:        DESKTOP-JPCNV36\spart
+Computer:    DESKTOP-JPCNV36
+Directory:   c:\Users\spart\OneDrive\Documents\psm-reports-automation-main
+Python:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\.venv\Scripts\python.exe
+Script:      c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\scripts\run_independent_daily_pipeline.py
+Log File:    c:\Users\spart\OneDrive\Documents\psm-reports-automation-main\logs\scheduled\daily_pipeline_20261118_110002.log
+================================================================================
+[Business Calendar] Resolved target date: 2026-11-17 (Derived previous reporting day: 2026-11-17 (Reference: 2026-11-18))
+================================================================================
+PRODUCTION AUTOMATED DAILY REPORTING PIPELINE — 17/11/2026
+================================================================================
+Target Report Date:  17/11/2026 (2026-11-17)
+Pipeline Mode:       STRICT_READ_ONLY=true (Zero production sheet mutations)
+Delivery Mode:       LIVE DISPATCH
+================================================================================
+[Stage 1: Schedule Gate] Passed (Current IST: 11:00:04)
+
+[Stage 2: Innervex Download] Downloading / verifying Innervex raw records...
+  Innervex SS:      218 records (freshly downloaded)
+  Innervex SV:      53 records (freshly downloaded)
+  Innervex Closing: 181 records (freshly downloaded)
+
+[Stage 3: Source Discovery & Digi Readiness] Discovering worksheets for 17/11/2026...
+  [DISCOVERED] SS Tab:       'SS - Nov'
+  [DISCOVERED] SV Tab:       'SV - Nov'
+  [DISCOVERED] Closing Tab:  'November - 2026'
+  [DISCOVERED] Digi Raw Tab: 'NOV'
+  [DISCOVERED] Digi Pivot:   'NOV Pivot'
+
+[Digi Readiness Check] Verifying upstream upload in 'NOV' tab...
+  [PENDING] Attempt 1/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 2/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 3/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 4/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 5/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 6/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 7/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 8/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 9/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+  Waiting 60s before next retry...
+  [PENDING] Attempt 10/10: Upload for 17/11/2026 in 'NOV' not ready yet (latest: 2026-11-16).
+
+[BLOCKED] DigiGold/DigiSilver data for 17/11/2026 in 'NOV' is not ready after 10 attempts (latest schdate: 2026-11-16).
+  [ALERT SENT] Delivered error notification to 16****9109
+  [ALERT SENT] Delivered error notification to 91****2037
+
+================================================================================
+SCHEDULED EXECUTION FINISHED
+Completion Time: 2026-11-18 11:10:06 +05:30
+Exit Code:       1
+Status:          FAILED
+================================================================================
